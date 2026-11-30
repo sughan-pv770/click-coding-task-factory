@@ -1,0 +1,14 @@
+[
+  "test_feature_prompt_retry_and_validator.py::test_confirm_max_attempts_succeeds_and_fails",
+  "test_feature_prompt_retry_and_validator.py::test_invalid_max_attempts_raises_value_error",
+  "test_feature_prompt_retry_and_validator.py::test_prompt_attempts_exceeded_exception_class",
+  "test_feature_prompt_retry_and_validator.py::test_prompt_confirmation_mismatch_counts_toward_max_attempts",
+  "test_feature_prompt_retry_and_validator.py::test_prompt_max_attempts_counts_empty_input",
+  "test_feature_prompt_retry_and_validator.py::test_prompt_max_attempts_raises_on_type_errors",
+  "test_feature_prompt_retry_and_validator.py::test_prompt_max_attempts_succeeds_before_limit",
+  "test_feature_prompt_retry_and_validator.py::test_prompt_validator_accepts_and_transforms_value",
+  "test_feature_prompt_retry_and_validator.py::test_prompt_validator_exhausts_max_attempts",
+  "test_feature_prompt_retry_and_validator.py::test_prompt_validator_masks_hidden_input_in_error_message",
+  "test_feature_prompt_retry_and_validator.py::test_prompt_validator_returning_none_keeps_value",
+  "test_feature_prompt_retry_and_validator.py::test_prompt_validator_runs_before_confirmation_prompt"
+]

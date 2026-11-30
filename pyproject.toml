@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "click-task-factory"
+version = "1.0.0"
+description = "Automated Harbor v0.25.x Coding Task Factory for pallets/click (Innodata AI Hackathon — Track 1, Team Pirates)"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [
+    { name = "Sughan PV (Team Pirates)" },
+]
+dependencies = [
+    "harbor==0.25.*",
+    "pydantic>=2.12.0",
+    "typer>=0.16.0",
+    "rich>=14.1.0",
+    "litellm>=1.92.0",
+    "python-dotenv>=1.1.1",
+    "pytest>=8.4.1",
+    "pytest-json-ctrf>=0.3.5",
+    "toml>=0.10.2",
+]
+
+[project.optional-dependencies]
+deck = [
+    "python-pptx>=1.0.2",
+]
+
+[project.scripts]
+click-task-factory = "click_task_factory.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+click_task_factory = ["templates/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --tb=short"

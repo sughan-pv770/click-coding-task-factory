@@ -1,0 +1,261 @@
+[
+  {
+    "slug": "click-option-mutually-exclusive-groups",
+    "variation_axis": "cross-parameter-validation",
+    "subsystem": "core.Option / core.Command (parameter validation)",
+    "provider": "blueprint",
+    "model": "spec-blueprint-v1 (agent-authored)",
+    "novelty_verified": true,
+    "novelty_details": {
+      "exclusive_group": true,
+      "require_exclusive_groups": true
+    },
+    "changed_files": [
+      "src/click/core.py",
+      "src/click/types.py"
+    ],
+    "patch_lines_added": 84,
+    "patch_lines_removed": 1,
+    "fail_to_pass_count": 15,
+    "pass_to_pass_count": 160,
+    "attempts": [
+      {
+        "attempt": 1,
+        "phase": "blueprint-generation",
+        "succeeded": true,
+        "message": "Synthesized blueprint 'click-option-mutually-exclusive-groups' via blueprint",
+        "duration_sec": 0.0
+      },
+      {
+        "attempt": 1,
+        "phase": "preflight-nop",
+        "succeeded": true,
+        "message": "All 15 feature tests failed as expected on base_commit.",
+        "duration_sec": 2.98
+      },
+      {
+        "attempt": 1,
+        "phase": "preflight-oracle",
+        "succeeded": true,
+        "message": "All 15 feature tests passed + 2350 regression tests passed (0 failures).",
+        "duration_sec": 15.67
+      }
+    ]
+  },
+  {
+    "slug": "click-duration-param-type",
+    "variation_axis": "custom-param-type-grammar",
+    "subsystem": "types.Duration / click.DURATION (parameter type system)",
+    "provider": "blueprint",
+    "model": "spec-blueprint-v1 (agent-authored)",
+    "novelty_verified": true,
+    "novelty_details": {
+      "Duration": true,
+      "DURATION": true
+    },
+    "changed_files": [
+      "src/click/__init__.py",
+      "src/click/types.py"
+    ],
+    "patch_lines_added": 197,
+    "patch_lines_removed": 0,
+    "fail_to_pass_count": 33,
+    "pass_to_pass_count": 160,
+    "attempts": [
+      {
+        "attempt": 1,
+        "phase": "blueprint-generation",
+        "succeeded": true,
+        "message": "Synthesized blueprint 'click-duration-param-type' via blueprint",
+        "duration_sec": 0.0
+      },
+      {
+        "attempt": 1,
+        "phase": "preflight-nop",
+        "succeeded": true,
+        "message": "All 33 feature tests failed as expected on base_commit.",
+        "duration_sec": 1.98
+      },
+      {
+        "attempt": 1,
+        "phase": "preflight-oracle",
+        "succeeded": true,
+        "message": "All 33 feature tests passed + 2350 regression tests passed (0 failures).",
+        "duration_sec": 15.74
+      }
+    ]
+  },
+  {
+    "slug": "click-group-command-aliases",
+    "variation_axis": "command-routing-and-completion",
+    "subsystem": "core.Command / core.Group / shell_completion",
+    "provider": "blueprint",
+    "model": "spec-blueprint-v1 (agent-authored)",
+    "novelty_verified": true,
+    "novelty_details": {
+      "_alias_map": true
+    },
+    "changed_files": [
+      "src/click/core.py"
+    ],
+    "patch_lines_added": 106,
+    "patch_lines_removed": 10,
+    "fail_to_pass_count": 14,
+    "pass_to_pass_count": 160,
+    "attempts": [
+      {
+        "attempt": 1,
+        "phase": "blueprint-generation",
+        "succeeded": true,
+        "message": "Synthesized blueprint 'click-group-command-aliases' via blueprint",
+        "duration_sec": 0.0
+      },
+      {
+        "attempt": 1,
+        "phase": "preflight-nop",
+        "succeeded": true,
+        "message": "All 14 feature tests failed as expected on base_commit.",
+        "duration_sec": 2.68
+      },
+      {
+        "attempt": 1,
+        "phase": "preflight-oracle",
+        "succeeded": true,
+        "message": "All 14 feature tests passed + 2350 regression tests passed (0 failures).",
+        "duration_sec": 15.73
+      }
+    ]
+  },
+  {
+    "slug": "click-grouped-help-sections",
+    "variation_axis": "help-layout-and-formatting",
+    "subsystem": "core.Parameter / core.Command / core.Group (help formatting)",
+    "provider": "blueprint",
+    "model": "spec-blueprint-v1 (agent-authored)",
+    "novelty_verified": true,
+    "novelty_details": {
+      "help_section": true,
+      "section_order": true
+    },
+    "changed_files": [
+      "src/click/core.py"
+    ],
+    "patch_lines_added": 63,
+    "patch_lines_removed": 12,
+    "fail_to_pass_count": 12,
+    "pass_to_pass_count": 160,
+    "attempts": [
+      {
+        "attempt": 1,
+        "phase": "blueprint-generation",
+        "succeeded": true,
+        "message": "Synthesized blueprint 'click-grouped-help-sections' via blueprint",
+        "duration_sec": 0.0
+      },
+      {
+        "attempt": 1,
+        "phase": "preflight-nop",
+        "succeeded": true,
+        "message": "All 12 feature tests failed as expected on base_commit.",
+        "duration_sec": 2.6
+      },
+      {
+        "attempt": 1,
+        "phase": "preflight-oracle",
+        "succeeded": true,
+        "message": "All 12 feature tests passed + 2350 regression tests passed (0 failures).",
+        "duration_sec": 15.51
+      }
+    ]
+  },
+  {
+    "slug": "click-prompt-retry-and-validator",
+    "variation_axis": "interactive-termui-lifecycle",
+    "subsystem": "termui.prompt / termui.confirm / exceptions.PromptAttemptsExceeded",
+    "provider": "blueprint",
+    "model": "spec-blueprint-v1 (agent-authored)",
+    "novelty_verified": true,
+    "novelty_details": {
+      "PromptAttemptsExceeded": true,
+      "max_attempts": true,
+      "validator": true
+    },
+    "changed_files": [
+      "src/click/__init__.py",
+      "src/click/exceptions.py",
+      "src/click/termui.py"
+    ],
+    "patch_lines_added": 72,
+    "patch_lines_removed": 0,
+    "fail_to_pass_count": 12,
+    "pass_to_pass_count": 160,
+    "attempts": [
+      {
+        "attempt": 1,
+        "phase": "blueprint-generation",
+        "succeeded": true,
+        "message": "Synthesized blueprint 'click-prompt-retry-and-validator' via blueprint",
+        "duration_sec": 0.0
+      },
+      {
+        "attempt": 1,
+        "phase": "preflight-nop",
+        "succeeded": true,
+        "message": "All 12 feature tests failed as expected on base_commit.",
+        "duration_sec": 1.72
+      },
+      {
+        "attempt": 1,
+        "phase": "preflight-oracle",
+        "succeeded": true,
+        "message": "All 12 feature tests passed + 2350 regression tests passed (0 failures).",
+        "duration_sec": 15.54
+      }
+    ]
+  },
+  {
+    "slug": "click-context-middleware-and-completion",
+    "variation_axis": "context-lifecycle-and-shell-completion",
+    "subsystem": "core.Command / Group / CommandCollection / Context.invoke / shell_completion.ShellComplete",
+    "provider": "blueprint",
+    "model": "spec-blueprint-v1 (agent-authored)",
+    "novelty_verified": true,
+    "novelty_details": {
+      "add_middleware": true,
+      "get_effective_middleware": true,
+      "inherit_middleware": true,
+      "completion_filter": true
+    },
+    "changed_files": [
+      "src/click/core.py",
+      "src/click/shell_completion.py"
+    ],
+    "patch_lines_added": 170,
+    "patch_lines_removed": 16,
+    "fail_to_pass_count": 15,
+    "pass_to_pass_count": 160,
+    "attempts": [
+      {
+        "attempt": 1,
+        "phase": "blueprint-generation",
+        "succeeded": true,
+        "message": "Synthesized blueprint 'click-context-middleware-and-completion' via blueprint",
+        "duration_sec": 0.0
+      },
+      {
+        "attempt": 1,
+        "phase": "preflight-nop",
+        "succeeded": true,
+        "message": "All 15 feature tests failed as expected on base_commit.",
+        "duration_sec": 2.75
+      },
+      {
+        "attempt": 1,
+        "phase": "preflight-oracle",
+        "succeeded": true,
+        "message": "All 15 feature tests passed + 2350 regression tests passed (0 failures).",
+        "duration_sec": 15.51
+      }
+    ]
+  }
+]

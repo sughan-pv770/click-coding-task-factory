@@ -1,0 +1,78 @@
+# Click Coding Task Factory — Innodata AI Hackathon (Track 1)
+
+**Team:** Team Pirates  
+**Team Leader:** Sughan PV (Solo Submission)  
+**Track:** Track 1 — Coding Task Factory  
+**Target Repository:** [`pallets/click`](https://github.com/pallets/click) @ tag `8.5.1` (`cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`)  
+**Task Interface:** Harbor Framework `v0.25.0` (`schema_version = "1.4"`)
+
+---
+
+## Overview
+
+`click-task-factory` is an automated, repeatable **Coding Task Factory** that ingests a pinned commit of `pallets/click`, analyzes its AST and baseline `pytest` suite, synthesizes **6 substantively distinct feature-development tasks** across orthogonal architectural axes (5 medium + 1 hard multi-subsystem task spanning Context lifecycle & Shell Completion), packages each task into a tamper-proof **Harbor v0.25.x** container specification, and runs multi-gate automated verification: **`harbor lint --select ALL`**, **Baseline (`nop` → `0.0`)**, **Oracle (`oracle` → `1.0`)**, a **6-operator AST Mutation Engine**, and a **36-trajectory blind 2-model `pass@1` / `pass@3` benchmark**.
+
+### Key Engineering Properties
+- **6 Orthogonal Click Axes (101 Hidden F2P Tests):** Covers option validation, custom `ParamType` grammar, group command aliases, help sections, interactive prompt retries, and a **Hard** multi-subsystem task (`click-context-middleware-and-completion` touching `core.py` + `shell_completion.py`).
+- **Clear Separation of Live LLM Generation vs. Offline CI Replay:**
+  - **Live Mode (`--provider litellm --seed <N>` or `--provider claude-cli`):** Prompts a live LLM with AST context + variation axis + seed, tests candidate patches in an isolated `git worktree`, and feeds real pytest tracebacks into `repair_blueprint()`. Closed-loop self-repair is verified by `tests/test_synthesizer_self_repair.py`.
+  - **Offline Replay (`--provider blueprint`):** Replays audited specs (`specs/*.json`) through the exact same AST analyzer, core-Click novelty gate, worktree patcher, Harbor packager, linter, and mutator for zero-API-key reproducibility.
+- **Core-`pallets/click` Novelty Scope:** Patterns like command aliases and exclusive option groups exist in third-party add-ons (`click-aliases`, `click-option-group`); novelty is verified programmatically against **core `pallets/click` `8.5.1` (`src/click/`)**.
+- **Strict Harbor v0.25.x Compliance (0/17 Lint Findings Across All 6 Tasks):** `schema_version = "1.4"`, `verifier.environment_mode = "separate"`, `artifacts = ["/app/src"]`, non-root `USER agent`, `no-network`, multi-arch SHA-256 `python:3.12-slim`, pinned `flit-core==3.12.0`, `pytest==8.4.1`, `pytest-json-ctrf==0.3.5`.
+- **Reconciled Regression Gate (`2,350` Full Suite + `160` Declared P2P):** `pass_to_pass.json` lists `160` AST-verified OS-portable tests per task (excluding 108 OS-conditional skips), AND `tests/grade.py` runs all `2,350` upstream Click tests — any failure in either forces `reward = 0.0`.
+- **36-Run Blind `pass@1` / `pass@3` Benchmark (Reproducible in 1 Command):** 6 tasks × 3 attempts × 2 model tiers (`instruction.md` only, `src/` diff only):
+  - `nop`: **`0.0%`**
+  - `gemini-3.5-flash-lite` (`n = 18`): **`pass@1 = 38.9%` (7/18)**, **`pass@3 = 66.7%` (4/6)** — scored **`0/3`** on Task 3 (`Aliases`) and **`0/3`** on Hard Task 6 (`Context Middleware & Completion`).
+  - `gemini-4-hydrogen-tiered-xhigh` (`n = 18`): **`pass@1 = 100.0%` (18/18)**, **`pass@3 = 100.0%` (6/6)**.
+  - Reproduce via `python scripts/reproduce_blind_agent_eval.py` (or `--tries 1` for fast 12-run check).
+- **1-Click GitHub Codespaces Docker Validation:** Pre-configured `.devcontainer/devcontainer.json` (Docker-in-Docker + Python 3.12) lets you run `bash scripts/run_harbor_docker_validation.sh` to capture real `harbor run -a nop` / `-a oracle` container logs in `reports/harbor_docker_logs/` and auto-update reports & deck.
+- **Verbatim Environment Proof:** Exact installed versions archived in `reports/pip_freeze.txt`.
+
+---
+
+## One-Command Judge Verification & Reproduction
+
+### 1. Run Official Harbor Docker Validation (Docker Host or GitHub Codespace)
+```bash
+bash scripts/run_harbor_docker_validation.sh
+```
+Runs `harbor lint --select ALL`, `harbor run -a nop`, and `harbor run -a oracle` inside Linux containers for all 6 tasks, archives raw logs in `reports/harbor_docker_logs/`, and updates `reports/validation_summary.json`, `reports/VALIDATION_EVIDENCE.md`, and the submission deck.
+
+### 2. Run Live Open-Ended LLM Task Generation (With Seed & Self-Repair)
+```bash
+export ANTHROPIC_API_KEY="sk-ant-..."   # or OPENAI_API_KEY / GEMINI_API_KEY
+click-task-factory pipeline --provider litellm --model anthropic/claude-sonnet-4-6 --seed 42
+# Or via Claude Code CLI:
+click-task-factory pipeline --provider claude-cli --seed 42
+```
+
+### 3. Reproduce All 6 Packaged Tasks + 6-Operator AST Mutator Offline
+```bash
+click-task-factory pipeline --provider blueprint --mode auto
+```
+
+### 4. Reproduce the 36-Run Blind `pass@k` Evaluation
+```bash
+python scripts/reproduce_blind_agent_eval.py            # All 36 archived trajectories
+python scripts/reproduce_blind_agent_eval.py --tries 1  # Fast 12-run Try-1 smoke check
+```
+
+### 5. Run the Factory's Own Unit & Self-Repair Tests
+```bash
+pytest tests/ -v
+```
+
+---
+
+## Generated Tasks Summary (`pallets/click` @ `8.5.1`)
+
+| # | Task Package | Diff | Variation Axis | F2P |
+|---|---|---|---|---|
+| 1 | `tasks/click-option-mutually-exclusive-groups` | Med | `cross-parameter-validation` | 15 |
+| 2 | `tasks/click-duration-param-type` | Med | `custom-param-type-grammar` | 33 |
+| 3 | `tasks/click-group-command-aliases` | Med | `command-routing-and-completion` | 14 |
+| 4 | `tasks/click-grouped-help-sections` | Med | `help-layout-and-formatting` | 12 |
+| 5 | `tasks/click-prompt-retry-and-validator` | Med | `interactive-termui-lifecycle` | 12 |
+| 6 | `tasks/click-context-middleware-and-completion` | **Hard** | `context-lifecycle-and-shell-completion` | 15 |
+
+See [`reports/VALIDATION_EVIDENCE.md`](reports/VALIDATION_EVIDENCE.md), [`reports/pip_freeze.txt`](reports/pip_freeze.txt), and [`docs/TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md) for complete metrics and disclosures.

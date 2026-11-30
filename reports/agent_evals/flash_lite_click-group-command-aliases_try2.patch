@@ -1,0 +1,222 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..0926e99 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -78,6 +78,13 @@ def _complete_visible_commands(
+             if command is not None and not command.hidden:
+                 yield name, command
+ 
++    if incomplete and hasattr(multi, "_alias_map"):
++        for alias, canonical in multi._alias_map.items():
++            if alias.startswith(incomplete):
++                command = multi.get_command(ctx, canonical)
++                if command is not None and not command.hidden:
++                    yield alias, command
++
+ 
+ def _check_nested_chain(
+     base_command: Group, cmd_name: str, cmd: Command, register: bool = False
+@@ -1032,6 +1039,7 @@ class Command:
+     no_args_is_help: bool
+     hidden: bool
+     deprecated: bool | str
++    aliases: tuple[str, ...]
+ 
+     def __init__(
+         self,
+@@ -1047,6 +1055,7 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        aliases: cabc.Sequence[str] = (),
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1077,8 +1086,16 @@ class Command:
+         self.hidden = hidden
+         self.deprecated = deprecated
+ 
++        processed_aliases = []
++        for alias in aliases:
++            if not alias or not alias.strip():
++                raise ValueError("Aliases cannot be empty or whitespace-only.")
++            if alias not in processed_aliases:
++                processed_aliases.append(alias)
++        self.aliases = tuple(processed_aliases)
++
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+-        return {
++        d = {
+             "name": self.name,
+             "params": [param.to_info_dict() for param in self.get_params(ctx)],
+             "help": self.help,
+@@ -1087,6 +1104,9 @@ class Command:
+             "hidden": self.hidden,
+             "deprecated": self.deprecated,
+         }
++        if self.aliases:
++            d["aliases"] = list(self.aliases)
++        return d
+ 
+     def __repr__(self) -> str:
+         return f"<{self.__class__.__name__} {self.name}>"
+@@ -1722,6 +1742,7 @@ class Group(Command):
+     # Literal[type] isn't valid, so use Type[type]
+ 
+     commands: cabc.MutableMapping[str, Command]
++    _alias_map: dict[str, str]
+     invoke_without_command: bool
+     subcommand_metavar: str
+     chain: bool
+@@ -1742,13 +1763,16 @@ class Group(Command):
+     ) -> None:
+         super().__init__(name, **kwargs)
+ 
+-        if commands is None:
+-            commands = {}
+-        elif isinstance(commands, abc.Sequence):
+-            commands = {c.name: c for c in commands if c.name is not None}
++        self.commands = {}
++        self._alias_map = {}
+ 
+-        #: The registered subcommands by their exported names.
+-        self.commands = commands
++        if commands is not None:
++            if isinstance(commands, abc.Mapping):
++                for cname, c in commands.items():
++                    self.add_command(c, name=cname)
++            elif isinstance(commands, abc.Sequence):
++                for c in commands:
++                    self.add_command(c)
+ 
+         if no_args_is_help is None:
+             no_args_is_help = not invoke_without_command
+@@ -1800,14 +1824,54 @@ class Group(Command):
+         info_dict.update(commands=commands, chain=self.chain)
+         return info_dict
+ 
+-    def add_command(self, cmd: Command, name: str | None = None) -> None:
++    def add_command(
++        self,
++        cmd: Command,
++        name: str | None = None,
++        aliases: cabc.Sequence[str] | None = None,
++    ) -> None:
+         """Registers another :class:`Command` with this group.  If the name
+         is not provided, the name of the command is used.
+         """
++        if not hasattr(self, "_alias_map"):
++            self._alias_map = {}
++
+         name = name or cmd.name
+         if name is None:
+             raise TypeError("Command has no name.")
+         _check_nested_chain(self, name, cmd, register=True)
++
++        eff_aliases = []
++        for a in list(cmd.aliases) + list(aliases or ()):
++            if not a or not a.strip():
++                raise ValueError("Aliases cannot be empty or whitespace-only.")
++            if a == name:
++                raise ValueError(f"Alias {a!r} cannot equal the canonical command name {name!r}.")
++            if a in self.commands and self.commands[a] is not cmd:
++                raise ValueError(f"Alias {a!r} collides with an existing command name.")
++            if a in self._alias_map and self._alias_map[a] != name:
++                raise ValueError(f"Alias {a!r} is already registered for another command.")
++            if a not in eff_aliases:
++                eff_aliases.append(a)
++
++        if name in self._alias_map:
++            raise ValueError(f"Command name {name!r} collides with an existing alias.")
++
++        if name in self.commands and self.commands[name] is not cmd:
++            old_cmd = self.commands[name]
++            old_aliases = getattr(old_cmd, "aliases", ())
++            for oa in old_aliases:
++                if self._alias_map.get(oa) == name:
++                    del self._alias_map[oa]
++
++        for a in eff_aliases:
++            if a in self.commands:
++                raise ValueError(f"Alias {a!r} collides with an existing command name.")
++            if a in self._alias_map and self._alias_map[a] != name:
++                raise ValueError(f"Alias {a!r} is already registered for another command.")
++            self._alias_map[a] = name
++
++        cmd.aliases = tuple(eff_aliases)
+         self.commands[name] = cmd
+ 
+     @t.overload
+@@ -1960,7 +2024,14 @@ class Group(Command):
+         """Given a context and a command name, this returns a :class:`Command`
+         object if it exists or returns ``None``.
+         """
+-        return self.commands.get(cmd_name)
++        if not hasattr(self, "_alias_map"):
++            self._alias_map = {}
++        if cmd_name in self.commands:
++            return self.commands[cmd_name]
++        canonical = self._alias_map.get(cmd_name)
++        if canonical is not None:
++            return self.commands.get(canonical)
++        return None
+ 
+     def list_commands(self, ctx: Context) -> list[str]:
+         """Returns a list of subcommand names in the order they should appear."""
+@@ -1988,16 +2059,20 @@ class Group(Command):
+             if cmd.hidden:
+                 continue
+ 
+-            commands.append((subcommand, cmd))
++            display_name = subcommand
++            if cmd.aliases:
++                display_name = f"{subcommand} ({', '.join(cmd.aliases)})"
++
++            commands.append((display_name, cmd))
+ 
+         # allow for 3 times the default spacing
+         if len(commands):
+             limit = formatter.width - 6 - max(len(cmd[0]) for cmd in commands)
+ 
+             rows = []
+-            for subcommand, cmd in commands:
++            for display_name, cmd in commands:
+                 help = cmd.get_short_help_str(limit)
+-                rows.append((subcommand, help))
++                rows.append((display_name, help))
+ 
+             if rows:
+                 with formatter.section(_("Commands")):
+@@ -2099,6 +2174,32 @@ class Group(Command):
+             cmd_name = ctx.token_normalize_func(cmd_name)
+             cmd = self.get_command(ctx, cmd_name)
+ 
++        if cmd is not None:
++            if not hasattr(self, "_alias_map"):
++                self._alias_map = {}
++            if cmd_name in self._alias_map:
++                cmd_name = self._alias_map[cmd_name]
++            elif cmd_name not in self.commands:
++                found_canonical = None
++                if isinstance(self, CommandCollection):
++                    for source in self.sources:
++                        if hasattr(source, "_alias_map") and cmd_name in source._alias_map:
++                            found_canonical = source._alias_map[cmd_name]
++                            break
++                        for c_name, c_obj in source.commands.items():
++                            if c_obj is cmd:
++                                found_canonical = c_name
++                                break
++                        if found_canonical:
++                            break
++                if found_canonical:
++                    cmd_name = found_canonical
++                else:
++                    for c_name, c_obj in self.commands.items():
++                        if c_obj is cmd:
++                            cmd_name = c_name
++                            break
++
+         # If we don't find the command we want to show an error message
+         # to the user that it was not provided.  However, there is
+         # something else we should do: if the first argument looks like

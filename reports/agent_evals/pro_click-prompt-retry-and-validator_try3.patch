@@ -1,0 +1,270 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..3c5f2d3 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -36,6 +36,7 @@ from .exceptions import FileError as FileError
+ from .exceptions import MissingParameter as MissingParameter
+ from .exceptions import NoSuchCommand as NoSuchCommand
+ from .exceptions import NoSuchOption as NoSuchOption
++from .exceptions import PromptAttemptsExceeded as PromptAttemptsExceeded
+ from .exceptions import UsageError as UsageError
+ from .formatting import HelpFormatter as HelpFormatter
+ from .formatting import wrap_text as wrap_text
+diff --git a/src/click/exceptions.py b/src/click/exceptions.py
+index 6272c38..a53beb2 100644
+--- a/src/click/exceptions.py
++++ b/src/click/exceptions.py
+@@ -359,6 +359,39 @@ class FileError(ClickException):
+         )
+ 
+ 
++class PromptAttemptsExceeded(ClickException):
++    """Raised when a prompt exceeds its configured maximum number of
++    failed attempts.
++
++    :param max_attempts: The configured maximum number of attempts.
++    :param attempts: The number of failed attempts made. Defaults to
++        ``max_attempts``.
++    :param message: Custom error message. Defaults to
++        ``"Exceeded maximum prompt attempts ({max_attempts})."``.
++    """
++
++    max_attempts: t.Final[int]
++    attempts: t.Final[int]
++
++    def __init__(
++        self,
++        max_attempts: int,
++        attempts: int | None = None,
++        message: str | None = None,
++    ) -> None:
++        if attempts is None:
++            attempts = max_attempts
++
++        if message is None:
++            message = _("Exceeded maximum prompt attempts ({max_attempts}).").format(
++                max_attempts=max_attempts
++            )
++
++        super().__init__(message)
++        self.max_attempts = max_attempts
++        self.attempts = attempts
++
++
+ class Abort(RuntimeError):
+     """An internal signalling exception that signals Click to abort."""
+ 
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..d1f8bd7 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -16,6 +16,7 @@ from . import _compat
+ from ._compat import isatty
+ from ._compat import strip_ansi
+ from .exceptions import Abort
++from .exceptions import PromptAttemptsExceeded
+ from .exceptions import UsageError
+ from .globals import resolve_color_default
+ from .types import Choice
+@@ -135,6 +136,43 @@ def _format_default(default: V) -> V | str:
+     return default
+ 
+ 
++def _validate_max_attempts(max_attempts: int | None) -> None:
++    if max_attempts is not None and max_attempts < 1:
++        raise ValueError("'max_attempts' must be at least 1.")
++
++
++def _record_prompt_failure(
++    message: str,
++    err: bool,
++    attempts: int,
++    max_attempts: int | None,
++) -> int:
++    echo(message, err=err)
++    attempts += 1
++    if max_attempts is not None and attempts >= max_attempts:
++        raise PromptAttemptsExceeded(max_attempts=max_attempts, attempts=attempts)
++    return attempts
++
++
++def _handle_prompt_error(
++    message: str,
++    value: object,
++    hide_input: bool,
++    err: bool,
++    attempts: int,
++    max_attempts: int | None,
++) -> int:
++    if hide_input:
++        value_str = value if isinstance(value, str) else str(value)
++        message = _mask_hidden_input(message, value_str)
++    return _record_prompt_failure(
++        _("Error: {message}").format(message=message),
++        err=err,
++        attempts=attempts,
++        max_attempts=max_attempts,
++    )
++
++
+ @t.overload
+ def prompt(
+     text: str,
+@@ -147,6 +185,8 @@ def prompt(
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    max_attempts: int | None = None,
++    validator: t.Callable[[t.Any], t.Any] | None = None,
+ ) -> str: ...
+ 
+ 
+@@ -162,6 +202,8 @@ def prompt(
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    max_attempts: int | None = None,
++    validator: t.Callable[[t.Any], t.Any] | None = None,
+ ) -> V: ...
+ 
+ 
+@@ -176,6 +218,8 @@ def prompt(
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    max_attempts: int | None = None,
++    validator: t.Callable[[t.Any], t.Any] | None = None,
+ ) -> V:
+     """Prompts a user for input.  This is a convenience function that can
+     be used to prompt a user for input later.
+@@ -205,6 +249,13 @@ def prompt(
+                          For example if type is a Choice of either day or week,
+                          show_choices is true and text is "Group by" then the
+                          prompt will be "Group by (day, week): ".
++    :param max_attempts: Maximum number of failed attempts allowed before
++        raising :exc:`PromptAttemptsExceeded`. ``None`` means unlimited.
++    :param validator: Optional callable invoked with the converted value
++        before confirmation. Returning ``None`` keeps the value as-is;
++        returning any other value replaces it. Raising
++        :exc:`UsageError` or :exc:`ValueError` fails validation and
++        re-prompts.
+ 
+     .. versionchanged:: 8.5.0
+         Generically typed: the return type is narrowed by ``type``,
+@@ -231,6 +282,7 @@ def prompt(
+         Added the `err` parameter.
+ 
+     """
++    _validate_max_attempts(max_attempts)
+ 
+     def prompt_func(text: str) -> str:
+         f = hidden_prompt_func if hide_input else visible_prompt_func
+@@ -257,23 +309,44 @@ def prompt(
+ 
+         confirmation_prompt = _build_prompt(confirmation_prompt, prompt_suffix)
+ 
++    attempts = 0
++
+     while True:
+         while True:
+             value = prompt_func(prompt)
+             if value:
+                 break
+-            elif default is not None:
++            if default is not None:
+                 # Defaults of any type are accepted and round trip through
+                 # value_proc like typed input, so the annotation is only
+                 # accurate for typed input.
+                 value = t.cast("str", default)
+                 break
++            if max_attempts is not None:
++                attempts = _record_prompt_failure(
++                    _("Error: Value cannot be empty."),
++                    err=err,
++                    attempts=attempts,
++                    max_attempts=max_attempts,
++                )
+         try:
+             result = value_proc(value)
+         except UsageError as e:
+-            message = _mask_hidden_input(e.message, value) if hide_input else e.message
+-            echo(_("Error: {message}").format(message=message), err=err)
++            attempts = _handle_prompt_error(
++                e.message, value, hide_input, err, attempts, max_attempts
++            )
+             continue
++        if validator is not None:
++            try:
++                validated = validator(result)
++            except (UsageError, ValueError) as e:
++                message = e.message if isinstance(e, UsageError) else str(e)
++                attempts = _handle_prompt_error(
++                    message, value, hide_input, err, attempts, max_attempts
++                )
++                continue
++            if validated is not None:
++                result = t.cast("V", validated)
+         if not confirmation_prompt:
+             return result
+         while True:
+@@ -283,7 +356,12 @@ def prompt(
+                 break
+         if value == value2:
+             return result
+-        echo(_("Error: The two entered values do not match."), err=err)
++        attempts = _record_prompt_failure(
++            _("Error: The two entered values do not match."),
++            err=err,
++            attempts=attempts,
++            max_attempts=max_attempts,
++        )
+ 
+ 
+ def confirm(
+@@ -293,6 +371,7 @@ def confirm(
+     prompt_suffix: str = ": ",
+     show_default: bool = True,
+     err: bool = False,
++    max_attempts: int | None = None,
+ ) -> bool:
+     """Prompts for confirmation (yes/no question).
+ 
+@@ -308,6 +387,8 @@ def confirm(
+     :param show_default: shows or hides the default value in the prompt.
+     :param err: if set to true the file defaults to ``stderr`` instead of
+                 ``stdout``, the same as with echo.
++    :param max_attempts: Maximum number of failed attempts allowed before
++        raising :exc:`PromptAttemptsExceeded`. ``None`` means unlimited.
+ 
+     .. versionchanged:: 8.3.1
+         A space is no longer appended to the prompt.
+@@ -318,12 +399,15 @@ def confirm(
+     .. versionadded:: 4.0
+         Added the ``err`` parameter.
+     """
++    _validate_max_attempts(max_attempts)
++
+     prompt = _build_prompt(
+         text,
+         prompt_suffix,
+         show_default,
+         "y/n" if default is None else ("Y/n" if default else "y/N"),
+     )
++    attempts = 0
+ 
+     while True:
+         try:
+@@ -337,7 +421,12 @@ def confirm(
+         elif default is not None and value == "":
+             rv = default
+         else:
+-            echo(_("Error: invalid input"), err=err)
++            attempts = _record_prompt_failure(
++                _("Error: invalid input"),
++                err=err,
++                attempts=attempts,
++                max_attempts=max_attempts,
++            )
+             continue
+         break
+     if abort and not rv:

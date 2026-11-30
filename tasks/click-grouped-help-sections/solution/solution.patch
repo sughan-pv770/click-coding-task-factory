@@ -1,0 +1,166 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..5ddd3d0 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1032,6 +1032,8 @@ class Command:
+     no_args_is_help: bool
+     hidden: bool
+     deprecated: bool | str
++    help_section: str | None
++    section_order: tuple[str, ...] | None
+ 
+     def __init__(
+         self,
+@@ -1047,6 +1049,8 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        help_section: str | None = None,
++        section_order: cabc.Sequence[str] | None = None,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1076,9 +1080,38 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        if help_section is not None:
++            if not isinstance(help_section, str) or not help_section.strip():
++                raise ValueError("'help_section' must be a non-empty string.")
++        self.help_section = help_section
++        if section_order is not None:
++            cleaned_order: list[str] = []
++            for sec in section_order:
++                if not isinstance(sec, str) or not sec.strip():
++                    raise ValueError("'section_order' entries must be non-empty strings.")
++                if sec not in cleaned_order:
++                    cleaned_order.append(sec)
++            self.section_order = tuple(cleaned_order)
++        else:
++            self.section_order = None
++
++    def _ordered_section_names(
++        self, sections: dict[str, list[t.Any]], default_section: str
++    ) -> list[str]:
++        ordered: list[str] = []
++        if self.section_order is not None:
++            for name in self.section_order:
++                if name in sections and sections[name] and name not in ordered:
++                    ordered.append(name)
++        if default_section in sections and sections[default_section] and default_section not in ordered:
++            ordered.append(default_section)
++        for name, items in sections.items():
++            if items and name not in ordered:
++                ordered.append(name)
++        return ordered
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+-        return {
++        info: dict[str, t.Any] = {
+             "name": self.name,
+             "params": [param.to_info_dict() for param in self.get_params(ctx)],
+             "help": self.help,
+@@ -1087,6 +1120,11 @@ class Command:
+             "hidden": self.hidden,
+             "deprecated": self.deprecated,
+         }
++        if self.help_section is not None:
++            info["help_section"] = self.help_section
++        if self.section_order is not None:
++            info["section_order"] = list(self.section_order)
++        return info
+ 
+     def __repr__(self) -> str:
+         return f"<{self.__class__.__name__} {self.name}>"
+@@ -1295,15 +1333,17 @@ class Command:
+ 
+     def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes all the options into the formatter if they exist."""
+-        opts = []
++        default_section = _("Options")
++        sections: dict[str, list[tuple[str, str]]] = {}
+         for param in self.get_params(ctx):
+             rv = param.get_help_record(ctx)
+             if rv is not None and not isinstance(param, Argument):
+-                opts.append(rv)
++                sec = param.help_section or default_section
++                sections.setdefault(sec, []).append(rv)
+ 
+-        if opts:
+-            with formatter.section(_("Options")):
+-                formatter.write_dl(opts)
++        for sec_name in self._ordered_section_names(sections, default_section):
++            with formatter.section(sec_name):
++                formatter.write_dl(sections[sec_name])
+ 
+     def format_arguments(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes all arguments into the formatter, if at least one is documented.
+@@ -1993,15 +2033,17 @@ class Group(Command):
+         # allow for 3 times the default spacing
+         if len(commands):
+             limit = formatter.width - 6 - max(len(cmd[0]) for cmd in commands)
++            default_section = _("Commands")
++            sections: dict[str, list[tuple[str, str]]] = {}
+ 
+-            rows = []
+             for subcommand, cmd in commands:
+                 help = cmd.get_short_help_str(limit)
+-                rows.append((subcommand, help))
++                sec = cmd.help_section or default_section
++                sections.setdefault(sec, []).append((subcommand, help))
+ 
+-            if rows:
+-                with formatter.section(_("Commands")):
+-                    formatter.write_dl(rows)
++            for sec_name in self._ordered_section_names(sections, default_section):
++                with formatter.section(sec_name):
++                    formatter.write_dl(sections[sec_name])
+ 
+     def parse_args(self, ctx: Context, args: list[str]) -> list[str]:
+         if not args and self.no_args_is_help and not ctx.resilient_parsing:
+@@ -2324,6 +2366,7 @@ class Parameter(ABC):
+     )
+     deprecated: bool | str
+     help: str | None
++    help_section: str | None
+ 
+     def __init__(
+         self,
+@@ -2352,6 +2395,7 @@ class Parameter(ABC):
+         | None = None,
+         deprecated: bool | str = False,
+         help: str | None = None,
++        help_section: str | None = None,
+     ) -> None:
+         self.name, self.opts, self.secondary_opts = self._parse_decls(
+             param_decls or (), expose_value
+@@ -2391,6 +2435,10 @@ class Parameter(ABC):
+             help = f"{help} {label}" if help else label
+ 
+         self.help = help
++        if help_section is not None:
++            if not isinstance(help_section, str) or not help_section.strip():
++                raise ValueError("'help_section' must be a non-empty string.")
++        self.help_section = help_section
+ 
+         if __debug__:
+             if self.type.is_composite and nargs != self.type.arity:
+@@ -2426,7 +2474,7 @@ class Parameter(ABC):
+ 
+         .. versionadded:: 8.0
+         """
+-        return {
++        info: dict[str, t.Any] = {
+             "name": self.name,
+             "param_type_name": self.param_type_name,
+             "opts": self.opts,
+@@ -2439,6 +2487,9 @@ class Parameter(ABC):
+             "envvar": self.envvar,
+             "help": self.help,
+         }
++        if self.help_section is not None:
++            info["help_section"] = self.help_section
++        return info
+ 
+     def __repr__(self) -> str:
+         return f"<{self.__class__.__name__} {self.name}>"

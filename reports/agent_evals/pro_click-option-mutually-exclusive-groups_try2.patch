@@ -1,0 +1,286 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..aafa286 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -210,6 +210,15 @@ class ParameterSource(enum.IntEnum):
+     """Used the default specified by the parameter."""
+ 
+ 
++_EXPLICIT_PARAMETER_SOURCES: t.Final[frozenset[ParameterSource]] = frozenset(
++    {
++        ParameterSource.COMMANDLINE,
++        ParameterSource.ENVIRONMENT,
++        ParameterSource.PROMPT,
++    }
++)
++
++
+ class Context:
+     """The context is a special internal object that holds state relevant
+     for the script execution at every single level.  It's normally invisible
+@@ -984,6 +993,8 @@ class Command:
+                         indicating that the command is deprecated and highlights
+                         its deprecation in --help. The message can be customized
+                         by using a string as the value.
++    :param require_exclusive_groups: Sequence of exclusive group names for which
++                                     at least one option must be explicitly provided.
+ 
+     .. versionchanged:: 8.2
+         This is the base class for all commands, not ``BaseCommand``.
+@@ -1032,6 +1043,7 @@ class Command:
+     no_args_is_help: bool
+     hidden: bool
+     deprecated: bool | str
++    require_exclusive_groups: tuple[str, ...]
+ 
+     def __init__(
+         self,
+@@ -1047,6 +1059,7 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        require_exclusive_groups: cabc.Sequence[str] = (),
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1077,8 +1090,27 @@ class Command:
+         self.hidden = hidden
+         self.deprecated = deprecated
+ 
++        if isinstance(require_exclusive_groups, str):
++            raise TypeError(
++                "'require_exclusive_groups' must be a sequence of group names,"
++                " not a string."
++            )
++
++        groups = tuple(require_exclusive_groups)
++        for group in groups:
++            if not isinstance(group, str):
++                raise TypeError(
++                    "Group names in 'require_exclusive_groups' must be strings."
++                )
++            if not group.strip():
++                raise ValueError(
++                    "Group names in 'require_exclusive_groups' must not be"
++                    " empty or whitespace-only."
++                )
++        self.require_exclusive_groups = groups
++
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+-        return {
++        info_dict: dict[str, t.Any] = {
+             "name": self.name,
+             "params": [param.to_info_dict() for param in self.get_params(ctx)],
+             "help": self.help,
+@@ -1087,6 +1119,11 @@ class Command:
+             "hidden": self.hidden,
+             "deprecated": self.deprecated,
+         }
++        if self.require_exclusive_groups:
++            info_dict["require_exclusive_groups"] = list(
++                self.require_exclusive_groups
++            )
++        return info_dict
+ 
+     def __repr__(self) -> str:
+         return f"<{self.__class__.__name__} {self.name}>"
+@@ -1384,6 +1421,9 @@ class Command:
+             if value is UNSET:
+                 ctx.params[name] = None
+ 
++        if not ctx.resilient_parsing:
++            self._validate_exclusive_groups(ctx, param_order)
++
+         if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
+             ctx.fail(
+                 ngettext(
+@@ -1397,6 +1437,100 @@ class Command:
+         ctx._opt_prefixes.update(parser._opt_prefixes)
+         return args
+ 
++    @staticmethod
++    def _is_exclusive_option_provided(
++        ctx: Context,
++        opt: Option,
++        siblings: cabc.Sequence[Option],
++        cli_params: set[Parameter],
++        cli_names: set[str],
++    ) -> bool:
++        source = ctx.get_parameter_source(opt.name)
++        if source not in _EXPLICIT_PARAMETER_SOURCES:
++            return False
++
++        # When multiple options share the same storage name (feature switches),
++        # ``ctx.get_parameter_source`` reflects the shared slot rather than an
++        # individual Option. Disambiguate so an unprovided sibling isn't treated
++        # as conflicting with the provided one.
++        if len(siblings) <= 1:
++            return True
++
++        if source is ParameterSource.COMMANDLINE and opt.name in cli_names:
++            return opt in cli_params or opt.resolve_envvar_value(ctx) is not None
++        if source is ParameterSource.ENVIRONMENT:
++            if any(s.resolve_envvar_value(ctx) is not None for s in siblings):
++                return opt.resolve_envvar_value(ctx) is not None
++        if source is ParameterSource.PROMPT:
++            if any(s.prompt is not None for s in siblings):
++                return opt.prompt is not None
++
++        return True
++
++    def _validate_exclusive_groups(
++        self, ctx: Context, param_order: cabc.Sequence[Parameter]
++    ) -> None:
++        options = [p for p in self.get_params(ctx) if isinstance(p, Option)]
++        options_by_name: dict[str, list[Option]] = {}
++        for opt in options:
++            options_by_name.setdefault(opt.name, []).append(opt)
++
++        cli_params = set(param_order)
++        cli_names = {p.name for p in param_order}
++
++        grouped_options: dict[str, list[Option]] = {}
++        provided_by_group: dict[str, list[Option]] = {}
++
++        for opt in options:
++            if opt.exclusive_group is None:
++                continue
++
++            group = opt.exclusive_group
++            grouped_options.setdefault(group, []).append(opt)
++
++            if self._is_exclusive_option_provided(
++                ctx, opt, options_by_name[opt.name], cli_params, cli_names
++            ):
++                provided = provided_by_group.setdefault(group, [])
++                if opt not in provided:
++                    provided.append(opt)
++
++        for group, provided in provided_by_group.items():
++            if len(provided) <= 1:
++                continue
++
++            hints = [opt.get_error_hint(ctx) for opt in provided]
++            if len(hints) == 2:
++                opts_str = f"{hints[0]} and {hints[1]}"
++            else:
++                opts_str = f"{', '.join(hints[:-1])}, and {hints[-1]}"
++            ctx.fail(
++                _(
++                    "Options {options} in exclusive group {group!r} are"
++                    " mutually exclusive and cannot be used together."
++                ).format(options=opts_str, group=group)
++            )
++
++        for group in self.require_exclusive_groups:
++            if provided_by_group.get(group):
++                continue
++
++            group_opts = grouped_options.get(group, [])
++            if group_opts:
++                available = ", ".join(opt.get_error_hint(ctx) for opt in group_opts)
++                ctx.fail(
++                    _(
++                        "Missing required option for exclusive group {group!r}:"
++                        " expected one of {options}."
++                    ).format(group=group, options=available)
++                )
++            else:
++                ctx.fail(
++                    _("Missing required option for exclusive group {group!r}.").format(
++                        group=group
++                    )
++                )
++
+     def invoke(self, ctx: Context) -> t.Any:
+         """Given a context, this invokes the attached callback (if it exists)
+         in the right way.
+@@ -2932,6 +3066,10 @@ class Option(Parameter):
+                                context.
+     :param help: the help string.
+     :param hidden: hide this option from help outputs.
++    :param exclusive_group: Name of the mutually exclusive group this option
++                            belongs to. At most one option in the same group
++                            may be explicitly provided. Cannot be used with
++                            ``required=True``.
+     :param attrs: Other command arguments described in :class:`Parameter`.
+ 
+     .. versionchanged:: 8.4.0
+@@ -2979,6 +3117,7 @@ class Option(Parameter):
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    exclusive_group: str | None
+ 
+     def __init__(
+         self,
+@@ -2999,6 +3138,7 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        exclusive_group: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3010,6 +3150,20 @@ class Option(Parameter):
+             **attrs,
+         )
+ 
++        if exclusive_group is not None:
++            if not isinstance(exclusive_group, str):
++                raise TypeError("'exclusive_group' must be a string.")
++            if not exclusive_group.strip():
++                raise ValueError(
++                    "'exclusive_group' must not be empty or whitespace-only."
++                )
++            if self.required:
++                raise ValueError(
++                    f"Option '{self.human_readable_name}' cannot be both"
++                    " 'required' and in an 'exclusive_group'."
++                )
++        self.exclusive_group = exclusive_group
++
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.
+         if prompt is True:
+@@ -3217,6 +3371,8 @@ class Option(Parameter):
+             count=self.count,
+             hidden=self.hidden,
+         )
++        if self.exclusive_group is not None:
++            info_dict["exclusive_group"] = self.exclusive_group
+         return info_dict
+ 
+     def get_default(
+@@ -3413,6 +3569,12 @@ class Option(Parameter):
+             extra_items.append(extra["range"])
+         if "required" in extra:
+             extra_items.append(_(extra["required"]))
++        if "exclusive_group" in extra:
++            extra_items.append(
++                _("mutually exclusive: {group}").format(
++                    group=extra["exclusive_group"]
++                )
++            )
+ 
+         if extra_items:
+             extra_str = "; ".join(extra_items)
+@@ -3501,6 +3663,9 @@ class Option(Parameter):
+         if self.required:
+             extra["required"] = "required"
+ 
++        if self.exclusive_group is not None:
++            extra["exclusive_group"] = self.exclusive_group
++
+         return extra
+ 
+     def prompt_for_value(self, ctx: Context) -> t.Any:
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..a8e1b16 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1435,3 +1435,4 @@ class OptionHelpExtra(t.TypedDict, total=False):
+     default: str
+     range: str
+     required: str
++    exclusive_group: str

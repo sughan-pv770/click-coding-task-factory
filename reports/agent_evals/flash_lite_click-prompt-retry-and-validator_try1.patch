@@ -1,0 +1,196 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..3c5f2d3 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -36,6 +36,7 @@ from .exceptions import FileError as FileError
+ from .exceptions import MissingParameter as MissingParameter
+ from .exceptions import NoSuchCommand as NoSuchCommand
+ from .exceptions import NoSuchOption as NoSuchOption
++from .exceptions import PromptAttemptsExceeded as PromptAttemptsExceeded
+ from .exceptions import UsageError as UsageError
+ from .formatting import HelpFormatter as HelpFormatter
+ from .formatting import wrap_text as wrap_text
+diff --git a/src/click/exceptions.py b/src/click/exceptions.py
+index 6272c38..b1f77c1 100644
+--- a/src/click/exceptions.py
++++ b/src/click/exceptions.py
+@@ -363,6 +363,27 @@ class Abort(RuntimeError):
+     """An internal signalling exception that signals Click to abort."""
+ 
+ 
++class PromptAttemptsExceeded(ClickException):
++    """Raised when a prompt exceeds the maximum number of attempts."""
++
++    max_attempts: t.Final[int]
++    attempts: t.Final[int]
++
++    def __init__(
++        self,
++        max_attempts: int,
++        attempts: int | None = None,
++        message: str | None = None,
++    ) -> None:
++        if attempts is None:
++            attempts = max_attempts
++        if message is None:
++            message = f"Exceeded maximum prompt attempts ({max_attempts})."
++        super().__init__(message)
++        self.max_attempts = max_attempts
++        self.attempts = attempts
++
++
+ class Exit(RuntimeError):
+     """An exception that indicates that the application should exit with some
+     status code.
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..b8630b6 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -16,6 +16,7 @@ from . import _compat
+ from ._compat import isatty
+ from ._compat import strip_ansi
+ from .exceptions import Abort
++from .exceptions import PromptAttemptsExceeded
+ from .exceptions import UsageError
+ from .globals import resolve_color_default
+ from .types import Choice
+@@ -147,6 +148,8 @@ def prompt(
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    max_attempts: int | None = None,
++    validator: t.Callable[[t.Any], t.Any] | None = None,
+ ) -> str: ...
+ 
+ 
+@@ -162,6 +165,8 @@ def prompt(
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    max_attempts: int | None = None,
++    validator: t.Callable[[t.Any], t.Any] | None = None,
+ ) -> V: ...
+ 
+ 
+@@ -176,6 +181,8 @@ def prompt(
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    max_attempts: int | None = None,
++    validator: t.Callable[[t.Any], t.Any] | None = None,
+ ) -> V:
+     """Prompts a user for input.  This is a convenience function that can
+     be used to prompt a user for input later.
+@@ -232,6 +239,9 @@ def prompt(
+ 
+     """
+ 
++    if max_attempts is not None and max_attempts < 1:
++        raise ValueError("max_attempts must be at least 1")
++
+     def prompt_func(text: str) -> str:
+         f = hidden_prompt_func if hide_input else visible_prompt_func
+         try:
+@@ -257,6 +267,8 @@ def prompt(
+ 
+         confirmation_prompt = _build_prompt(confirmation_prompt, prompt_suffix)
+ 
++    attempts = 0
++
+     while True:
+         while True:
+             value = prompt_func(prompt)
+@@ -268,22 +280,55 @@ def prompt(
+                 # accurate for typed input.
+                 value = t.cast("str", default)
+                 break
++            else:
++                if max_attempts is not None:
++                    attempts += 1
++                    message = _("Value cannot be empty.")
++                    echo(_("Error: {message}").format(message=message), err=err)
++                    if attempts >= max_attempts:
++                        raise PromptAttemptsExceeded(max_attempts=max_attempts, attempts=attempts)
++                    continue
++
+         try:
+             result = value_proc(value)
+         except UsageError as e:
++            attempts += 1
+             message = _mask_hidden_input(e.message, value) if hide_input else e.message
+             echo(_("Error: {message}").format(message=message), err=err)
++            if max_attempts is not None and attempts >= max_attempts:
++                raise PromptAttemptsExceeded(max_attempts=max_attempts, attempts=attempts)
+             continue
++
++        if validator is not None:
++            try:
++                val_res = validator(result)
++                if val_res is not None:
++                    result = val_res
++            except (UsageError, ValueError) as e:
++                attempts += 1
++                msg = str(e)
++                message = _mask_hidden_input(msg, value) if hide_input else msg
++                echo(_("Error: {message}").format(message=message), err=err)
++                if max_attempts is not None and attempts >= max_attempts:
++                    raise PromptAttemptsExceeded(max_attempts=max_attempts, attempts=attempts)
++                continue
++
+         if not confirmation_prompt:
+             return result
++
+         while True:
+             value2 = prompt_func(confirmation_prompt)
+             is_empty = not value and not value2
+             if value2 or is_empty:
+                 break
++
+         if value == value2:
+             return result
++
++        attempts += 1
+         echo(_("Error: The two entered values do not match."), err=err)
++        if max_attempts is not None and attempts >= max_attempts:
++            raise PromptAttemptsExceeded(max_attempts=max_attempts, attempts=attempts)
+ 
+ 
+ def confirm(
+@@ -293,6 +338,7 @@ def confirm(
+     prompt_suffix: str = ": ",
+     show_default: bool = True,
+     err: bool = False,
++    max_attempts: int | None = None,
+ ) -> bool:
+     """Prompts for confirmation (yes/no question).
+ 
+@@ -318,6 +364,9 @@ def confirm(
+     .. versionadded:: 4.0
+         Added the ``err`` parameter.
+     """
++    if max_attempts is not None and max_attempts < 1:
++        raise ValueError("max_attempts must be at least 1")
++
+     prompt = _build_prompt(
+         text,
+         prompt_suffix,
+@@ -325,6 +374,8 @@ def confirm(
+         "y/n" if default is None else ("Y/n" if default else "y/N"),
+     )
+ 
++    attempts = 0
++
+     while True:
+         try:
+             value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()
+@@ -337,7 +388,10 @@ def confirm(
+         elif default is not None and value == "":
+             rv = default
+         else:
++            attempts += 1
+             echo(_("Error: invalid input"), err=err)
++            if max_attempts is not None and attempts >= max_attempts:
++                raise PromptAttemptsExceeded(max_attempts=max_attempts, attempts=attempts)
+             continue
+         break
+     if abort and not rv:

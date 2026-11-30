@@ -1,0 +1,19 @@
+FROM {{DOCKER_BASE_IMAGE}}
+
+RUN apt-get update && apt-get install -y --no-install-recommends git \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir \
+    flit-core=={{FLIT_CORE_VERSION}} \
+    pytest=={{PYTEST_VERSION}} \
+    pytest-json-ctrf=={{CTRF_VERSION}}
+
+WORKDIR /app
+
+RUN git clone {{REPO_URL}} /app \
+    && git -C /app checkout {{BASE_COMMIT}} \
+    && git config --system --add safe.directory /app \
+    && pip install --no-cache-dir --no-build-isolation --no-deps -e /app
+
+COPY . /tests/
+RUN chmod +x /tests/test.sh

@@ -1,0 +1,405 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..e3d7c93 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -125,6 +125,30 @@ def batch(iterable: cabc.Iterable[V], batch_size: int) -> list[tuple[V, ...]]:
+     return list(zip(*repeat(iter(iterable), batch_size), strict=False))
+ 
+ 
++def _wrap_middleware(
++    middlewares: cabc.Sequence[t.Callable[[Context, t.Callable[[], t.Any]], t.Any]],
++    ctx: Context,
++    target: t.Callable[[], t.Any],
++) -> t.Callable[[], t.Any]:
++    """Wrap ``target`` in an onion chain of ``middlewares`` (outermost first)."""
++    call_next = target
++
++    for mw in reversed(middlewares):
++
++        def _make_step(
++            func: t.Callable[[Context, t.Callable[[], t.Any]], t.Any],
++            nxt: t.Callable[[], t.Any],
++        ) -> t.Callable[[], t.Any]:
++            def _step() -> t.Any:
++                return func(ctx, nxt)
++
++            return _step
++
++        call_next = _make_step(mw, call_next)
++
++    return call_next
++
++
+ @contextmanager
+ def augment_usage_errors(
+     ctx: Context, param: Parameter | None = None
+@@ -341,6 +365,7 @@ class Context:
+     _parameter_source: dict[str, ParameterSource]
+     _param_default_explicit: dict[str, bool]
+     _exit_stack: ExitStack
++    _command_sources: dict[tuple[str, int], tuple[Command, tuple[Group, ...]]]
+ 
+     def __init__(
+         self,
+@@ -516,6 +541,7 @@ class Context:
+         # and both fall back to their default value.
+         self._param_default_explicit = {}
+         self._exit_stack = ExitStack()
++        self._command_sources = {}
+ 
+     @property
+     def protected_args(self) -> list[str]:
+@@ -850,6 +876,19 @@ class Context:
+         """
+         return type(self)(command, info_name=command.name, parent=self)
+ 
++    def _record_command_source(
++        self, cmd_name: str, cmd: Command, sources: tuple[Group, ...]
++    ) -> None:
++        self._command_sources[(cmd_name, id(cmd))] = (cmd, sources)
++
++    def _get_command_source(
++        self, cmd_name: str, cmd: Command
++    ) -> tuple[Group, ...] | None:
++        entry = self._command_sources.get((cmd_name, id(cmd)))
++        if entry is not None and entry[0] is cmd:
++            return entry[1]
++        return None
++
+     @t.overload
+     def invoke(
+         self, callback: t.Callable[..., V], /, *args: t.Any, **kwargs: t.Any
+@@ -878,6 +917,8 @@ class Context:
+         .. versionchanged:: 3.2
+             A new context is created, and missing arguments use default values.
+         """
++        other_cmd: Command | None = None
++
+         if isinstance(callback, Command):
+             other_cmd = callback
+ 
+@@ -908,6 +949,19 @@ class Context:
+             ctx = self
+ 
+         with augment_usage_errors(self), ctx:
++            if (
++                other_cmd is not None
++                and not self.resilient_parsing
++                and not ctx.resilient_parsing
++                and other_cmd.middleware
++            ):
++                call_next = _wrap_middleware(
++                    other_cmd.middleware,
++                    ctx,
++                    lambda: callback(*args, **ctx.params),
++                )
++                return call_next()
++
+             return callback(*args, **kwargs)
+ 
+     def forward(self, cmd: Command, /, *args: t.Any, **kwargs: t.Any) -> t.Any:
+@@ -1032,6 +1086,15 @@ class Command:
+     no_args_is_help: bool
+     hidden: bool
+     deprecated: bool | str
++    middleware: list[t.Callable[[Context, t.Callable[[], t.Any]], t.Any]]
++    inherit_middleware: bool
++    completion_filter: (
++        t.Callable[
++            [Context, str, list[CompletionItem]],
++            cabc.Sequence[CompletionItem | str],
++        ]
++        | None
++    )
+ 
+     def __init__(
+         self,
+@@ -1047,6 +1110,15 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        middleware: cabc.Sequence[
++            t.Callable[[Context, t.Callable[[], t.Any]], t.Any]
++        ] = (),
++        inherit_middleware: bool = True,
++        completion_filter: t.Callable[
++            [Context, str, list[CompletionItem]],
++            cabc.Sequence[CompletionItem | str],
++        ]
++        | None = None,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1077,8 +1149,24 @@ class Command:
+         self.hidden = hidden
+         self.deprecated = deprecated
+ 
++        if isinstance(middleware, (str, bytes, cabc.Mapping)):
++            raise TypeError("Middleware must be a sequence of callables.")
++
++        middleware_list = list(middleware)
++
++        for fn in middleware_list:
++            if not callable(fn):
++                raise TypeError(f"Middleware {fn!r} is not callable.")
++
++        if completion_filter is not None and not callable(completion_filter):
++            raise TypeError(f"Completion filter {completion_filter!r} is not callable.")
++
++        self.middleware = middleware_list
++        self.inherit_middleware = inherit_middleware
++        self.completion_filter = completion_filter
++
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+-        return {
++        info_dict: dict[str, t.Any] = {
+             "name": self.name,
+             "params": [param.to_info_dict() for param in self.get_params(ctx)],
+             "help": self.help,
+@@ -1088,6 +1176,15 @@ class Command:
+             "deprecated": self.deprecated,
+         }
+ 
++        if self.middleware:
++            info_dict["middleware_count"] = len(self.middleware)
++        if self.inherit_middleware is False:
++            info_dict["inherit_middleware"] = False
++        if self.completion_filter is not None:
++            info_dict["has_completion_filter"] = True
++
++        return info_dict
++
+     def __repr__(self) -> str:
+         return f"<{self.__class__.__name__} {self.name}>"
+ 
+@@ -1397,10 +1494,72 @@ class Command:
+         ctx._opt_prefixes.update(parser._opt_prefixes)
+         return args
+ 
+-    def invoke(self, ctx: Context) -> t.Any:
+-        """Given a context, this invokes the attached callback (if it exists)
+-        in the right way.
++    def add_middleware(self, fn: F) -> F:
++        """Register a middleware callable on this command.
++
++        Can be used imperatively or as a decorator.
+         """
++        if not callable(fn):
++            raise TypeError(f"Middleware {fn!r} is not callable.")
++        self.middleware.append(fn)
++        return fn
++
++    def _get_middleware_lineage(self, ctx: Context) -> list[Command]:
++        lineage: list[Command] = [self]
++        cur_cmd: Command = self
++        cur_ctx: Context = ctx
++
++        while cur_cmd.inherit_middleware and cur_ctx.parent is not None:
++            parent_ctx = cur_ctx.parent
++            parent_cmd = parent_ctx.command
++
++            if isinstance(parent_cmd, CommandCollection):
++                sources = parent_cmd._resolve_command_sources(
++                    parent_ctx, cur_ctx, cur_cmd
++                )
++                stop = False
++                for src_group in sources:
++                    lineage.append(src_group)
++                    if not src_group.inherit_middleware:
++                        stop = True
++                        break
++                if stop:
++                    break
++
++            lineage.append(parent_cmd)
++            cur_cmd = parent_cmd
++            cur_ctx = parent_ctx
++
++        lineage.reverse()
++        return lineage
++
++    def get_effective_middleware(
++        self, ctx: Context
++    ) -> tuple[t.Callable[[Context, t.Callable[[], t.Any]], t.Any], ...]:
++        """Return effective middleware callables in outermost-to-innermost order."""
++        return tuple(
++            mw
++            for cmd in self._get_middleware_lineage(ctx)
++            for mw in cmd.middleware
++        )
++
++    def get_effective_completion_filters(
++        self, ctx: Context
++    ) -> tuple[
++        t.Callable[
++            [Context, str, list[CompletionItem]],
++            cabc.Sequence[CompletionItem | str],
++        ],
++        ...,
++    ]:
++        """Return effective completion filters in outermost-to-innermost order."""
++        return tuple(
++            cmd.completion_filter
++            for cmd in self._get_middleware_lineage(ctx)
++            if cmd.completion_filter is not None
++        )
++
++    def _invoke_callback(self, ctx: Context) -> t.Any:
+         if self.deprecated:
+             message = _(
+                 "DeprecationWarning: The command {name!r} is deprecated.{extra_message}"
+@@ -1412,6 +1571,24 @@ class Command:
+ 
+         if self.callback is not None:
+             return ctx.invoke(self.callback, **ctx.params)
++        return None
++
++    def invoke(self, ctx: Context) -> t.Any:
++        """Given a context, this invokes the attached callback (if it exists)
++        in the right way.
++        """
++        with ctx, augment_usage_errors(ctx):
++            if ctx.resilient_parsing:
++                return self._invoke_callback(ctx)
++
++            middlewares = self.get_effective_middleware(ctx)
++            if not middlewares:
++                return self._invoke_callback(ctx)
++
++            call_next = _wrap_middleware(
++                middlewares, ctx, lambda: self._invoke_callback(ctx)
++            )
++            return call_next()
+ 
+     def shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]:
+         """Return a list of completions for the incomplete value. Looks
+@@ -2048,7 +2225,7 @@ class Group(Command):
+                 cmd_name, cmd, args = self.resolve_command(ctx, args)
+                 assert cmd is not None
+                 ctx.invoked_subcommand = cmd_name
+-                super().invoke(ctx)
++                self._invoke_callback(ctx)
+                 sub_ctx = cmd.make_context(cmd_name, args, parent=ctx)
+                 with sub_ctx:
+                     return _process_result(sub_ctx.command.invoke(sub_ctx))
+@@ -2060,7 +2237,7 @@ class Group(Command):
+         # but nothing else.
+         with ctx:
+             ctx.invoked_subcommand = "*" if args else None
+-            super().invoke(ctx)
++            self._invoke_callback(ctx)
+ 
+             # Otherwise we make every single context and invoke them in a
+             # chain.  In that case the return value to the result processor
+@@ -2174,6 +2351,8 @@ class CommandCollection(Group):
+         rv = super().get_command(ctx, cmd_name)
+ 
+         if rv is not None:
++            if hasattr(ctx, "_record_command_source"):
++                ctx._record_command_source(cmd_name, rv, ())
+             return rv
+ 
+         for source in self.sources:
+@@ -2183,10 +2362,76 @@ class CommandCollection(Group):
+                 if self.chain:
+                     _check_nested_chain(self, cmd_name, rv)
+ 
++                if isinstance(source, CommandCollection) and hasattr(
++                    ctx, "_get_command_source"
++                ):
++                    nested = ctx._get_command_source(cmd_name, rv)
++                    sources = (*nested, source) if nested is not None else (source,)
++                else:
++                    sources = (source,)
++
++                if hasattr(ctx, "_record_command_source"):
++                    ctx._record_command_source(cmd_name, rv, sources)
++
+                 return rv
+ 
+         return None
+ 
++    def _resolve_command_sources(
++        self, parent_ctx: Context, cur_ctx: Context, cur_cmd: Command
++    ) -> tuple[Group, ...]:
++        if hasattr(parent_ctx, "_get_command_source"):
++            for candidate_name in (cur_ctx.info_name, cur_cmd.name):
++                if candidate_name is not None:
++                    cached = parent_ctx._get_command_source(candidate_name, cur_cmd)
++                    if cached is not None:
++                        return cached
++
++        cmd_name = (
++            cur_ctx.info_name if cur_ctx.info_name is not None else cur_cmd.name
++        )
++        if cmd_name is not None:
++            found = self._find_command_sources_by_name(parent_ctx, cmd_name, cur_cmd)
++            if found is not None:
++                return found
++
++        resolved = self._find_command_sources_by_identity(cur_cmd)
++        return resolved if resolved is not None else ()
++
++    def _find_command_sources_by_name(
++        self, parent_ctx: Context, cmd_name: str, target_cmd: Command
++    ) -> tuple[Group, ...] | None:
++        if super().get_command(parent_ctx, cmd_name) is target_cmd:
++            return ()
++
++        for source in self.sources:
++            if isinstance(source, CommandCollection):
++                nested = source._find_command_sources_by_name(
++                    parent_ctx, cmd_name, target_cmd
++                )
++                if nested is not None:
++                    return (*nested, source)
++            elif source.get_command(parent_ctx, cmd_name) is target_cmd:
++                return (source,)
++
++        return None
++
++    def _find_command_sources_by_identity(
++        self, target_cmd: Command
++    ) -> tuple[Group, ...] | None:
++        if target_cmd in self.commands.values():
++            return ()
++
++        for source in self.sources:
++            if isinstance(source, CommandCollection):
++                nested = source._find_command_sources_by_identity(target_cmd)
++                if nested is not None:
++                    return (*nested, source)
++            elif target_cmd in source.commands.values():
++                return (source,)
++
++        return None
++
+     def list_commands(self, ctx: Context) -> list[str]:
+         rv: set[str] = set(super().list_commands(ctx))
+ 
+diff --git a/src/click/shell_completion.py b/src/click/shell_completion.py
+index 9cf2314..d7bd6df 100644
+--- a/src/click/shell_completion.py
++++ b/src/click/shell_completion.py
+@@ -362,7 +362,20 @@ class ShellComplete:
+         """
+         ctx = _resolve_context(self.cli, self.ctx_args, self.prog_name, args)
+         obj, incomplete = _resolve_incomplete(ctx, args, incomplete)
+-        return obj.shell_complete(ctx, incomplete)
++        items = obj.shell_complete(ctx, incomplete)
++        filters = ctx.command.get_effective_completion_filters(ctx)
++
++        if not filters:
++            return items
++
++        for flt in filters:
++            filtered = flt(ctx, incomplete, list(items))
++            items = [
++                item if isinstance(item, CompletionItem) else CompletionItem(item)
++                for item in filtered
++            ]
++
++        return items
+ 
+     def format_completion(self, item: CompletionItem[str]) -> str:
+         """Format a completion item into the form recognized by the

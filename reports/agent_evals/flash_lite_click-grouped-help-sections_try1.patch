@@ -1,0 +1,221 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..60f3bac 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1,5 +1,6 @@
+ from __future__ import annotations
+ 
++import collections
+ import collections.abc as cabc
+ import enum
+ import errno
+@@ -1032,6 +1033,8 @@ class Command:
+     no_args_is_help: bool
+     hidden: bool
+     deprecated: bool | str
++    help_section: str | None
++    section_order: tuple[str, ...] | None
+ 
+     def __init__(
+         self,
+@@ -1047,6 +1050,8 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        help_section: str | None = None,
++        section_order: cabc.Sequence[str] | None = None,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1077,8 +1082,25 @@ class Command:
+         self.hidden = hidden
+         self.deprecated = deprecated
+ 
++        if help_section is not None:
++            if not isinstance(help_section, str) or not help_section.strip():
++                raise ValueError("help_section cannot be empty or whitespace-only")
++        self.help_section = help_section
++
++        if section_order is not None:
++            if isinstance(section_order, (str, bytes)):
++                raise ValueError("section_order must be a sequence of strings")
++            sec_list = []
++            for item in section_order:
++                if not isinstance(item, str) or not item.strip():
++                    raise ValueError("section_order entries cannot be empty or whitespace-only")
++                sec_list.append(item)
++            self.section_order = tuple(sec_list)
++        else:
++            self.section_order = None
++
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+-        return {
++        rv = {
+             "name": self.name,
+             "params": [param.to_info_dict() for param in self.get_params(ctx)],
+             "help": self.help,
+@@ -1087,6 +1109,11 @@ class Command:
+             "hidden": self.hidden,
+             "deprecated": self.deprecated,
+         }
++        if self.help_section is not None:
++            rv["help_section"] = self.help_section
++        if self.section_order is not None:
++            rv["section_order"] = list(self.section_order)
++        return rv
+ 
+     def __repr__(self) -> str:
+         return f"<{self.__class__.__name__} {self.name}>"
+@@ -1295,15 +1322,45 @@ class Command:
+ 
+     def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes all the options into the formatter if they exist."""
+-        opts = []
++        sections_map = collections.defaultdict(list)
++        custom_sections_order = []
++
+         for param in self.get_params(ctx):
+             rv = param.get_help_record(ctx)
+             if rv is not None and not isinstance(param, Argument):
+-                opts.append(rv)
++                sec = param.help_section or _("Options")
++                if sec != _("Options") and sec not in custom_sections_order:
++                    custom_sections_order.append(sec)
++                sections_map[sec].append((param, rv))
++
++        if not sections_map:
++            return
++
++        has_options = _("Options") in sections_map and len(sections_map[_("Options")]) > 0
+ 
+-        if opts:
+-            with formatter.section(_("Options")):
+-                formatter.write_dl(opts)
++        if self.section_order is None:
++            ordered_sections = []
++            if has_options:
++                ordered_sections.append(_("Options"))
++            for sec in custom_sections_order:
++                if sec in sections_map and len(sections_map[sec]) > 0 and sec not in ordered_sections:
++                    ordered_sections.append(sec)
++        else:
++            ordered_sections = []
++            for sec in self.section_order:
++                if sec in sections_map and len(sections_map[sec]) > 0 and sec not in ordered_sections:
++                    ordered_sections.append(sec)
++            if has_options and _("Options") not in ordered_sections:
++                ordered_sections.append(_("Options"))
++            for sec in custom_sections_order:
++                if sec in sections_map and len(sections_map[sec]) > 0 and sec not in ordered_sections:
++                    ordered_sections.append(sec)
++
++        for sec in ordered_sections:
++            opts = [item[1] for item in sections_map[sec]]
++            if opts:
++                with formatter.section(sec):
++                    formatter.write_dl(opts)
+ 
+     def format_arguments(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes all arguments into the formatter, if at least one is documented.
+@@ -1990,17 +2047,46 @@ class Group(Command):
+ 
+             commands.append((subcommand, cmd))
+ 
+-        # allow for 3 times the default spacing
+-        if len(commands):
+-            limit = formatter.width - 6 - max(len(cmd[0]) for cmd in commands)
++        if not commands:
++            return
++
++        max_len = max(len(subcommand) for subcommand, cmd in commands)
++        limit = formatter.width - 6 - max_len
++
++        sections_map = collections.defaultdict(list)
++        custom_sections_order = []
++
++        for subcommand, cmd in commands:
++            sec = cmd.help_section or _("Commands")
++            if sec != _("Commands") and sec not in custom_sections_order:
++                custom_sections_order.append(sec)
++            help_str = cmd.get_short_help_str(limit)
++            sections_map[sec].append((subcommand, help_str))
+ 
+-            rows = []
+-            for subcommand, cmd in commands:
+-                help = cmd.get_short_help_str(limit)
+-                rows.append((subcommand, help))
++        has_commands = _("Commands") in sections_map and len(sections_map[_("Commands")]) > 0
+ 
++        if self.section_order is None:
++            ordered_sections = []
++            if has_commands:
++                ordered_sections.append(_("Commands"))
++            for sec in custom_sections_order:
++                if sec in sections_map and len(sections_map[sec]) > 0 and sec not in ordered_sections:
++                    ordered_sections.append(sec)
++        else:
++            ordered_sections = []
++            for sec in self.section_order:
++                if sec in sections_map and len(sections_map[sec]) > 0 and sec not in ordered_sections:
++                    ordered_sections.append(sec)
++            if has_commands and _("Commands") not in ordered_sections:
++                ordered_sections.append(_("Commands"))
++            for sec in custom_sections_order:
++                if sec in sections_map and len(sections_map[sec]) > 0 and sec not in ordered_sections:
++                    ordered_sections.append(sec)
++
++        for sec in ordered_sections:
++            rows = sections_map[sec]
+             if rows:
+-                with formatter.section(_("Commands")):
++                with formatter.section(sec):
+                     formatter.write_dl(rows)
+ 
+     def parse_args(self, ctx: Context, args: list[str]) -> list[str]:
+@@ -2324,6 +2410,7 @@ class Parameter(ABC):
+     )
+     deprecated: bool | str
+     help: str | None
++    help_section: str | None
+ 
+     def __init__(
+         self,
+@@ -2352,6 +2439,7 @@ class Parameter(ABC):
+         | None = None,
+         deprecated: bool | str = False,
+         help: str | None = None,
++        help_section: str | None = None,
+     ) -> None:
+         self.name, self.opts, self.secondary_opts = self._parse_decls(
+             param_decls or (), expose_value
+@@ -2392,6 +2480,11 @@ class Parameter(ABC):
+ 
+         self.help = help
+ 
++        if help_section is not None:
++            if not isinstance(help_section, str) or not help_section.strip():
++                raise ValueError("help_section cannot be empty or whitespace-only")
++        self.help_section = help_section
++
+         if __debug__:
+             if self.type.is_composite and nargs != self.type.arity:
+                 raise ValueError(
+@@ -2426,7 +2519,7 @@ class Parameter(ABC):
+ 
+         .. versionadded:: 8.0
+         """
+-        return {
++        rv = {
+             "name": self.name,
+             "param_type_name": self.param_type_name,
+             "opts": self.opts,
+@@ -2439,6 +2532,9 @@ class Parameter(ABC):
+             "envvar": self.envvar,
+             "help": self.help,
+         }
++        if self.help_section is not None:
++            rv["help_section"] = self.help_section
++        return rv
+ 
+     def __repr__(self) -> str:
+         return f"<{self.__class__.__name__} {self.name}>"

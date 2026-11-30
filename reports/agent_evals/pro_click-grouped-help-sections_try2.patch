@@ -1,0 +1,232 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..1cd3971 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -957,6 +957,64 @@ class Context:
+         return self._parameter_source.get(name)
+ 
+ 
++def _validate_help_section(help_section: str | None) -> str | None:
++    if help_section is None:
++        return None
++    if not isinstance(help_section, str):
++        raise TypeError("'help_section' must be a string or None.")
++    if not help_section.strip():
++        raise ValueError("'help_section' cannot be empty or whitespace-only.")
++    return help_section
++
++
++def _validate_section_order(
++    section_order: cabc.Sequence[str] | None,
++) -> tuple[str, ...] | None:
++    if section_order is None:
++        return None
++    if isinstance(section_order, (str, bytes)):
++        raise TypeError("'section_order' must be a sequence of strings, not a string.")
++    order = tuple(section_order)
++    for entry in order:
++        if not isinstance(entry, str):
++            raise TypeError("'section_order' entries must be strings.")
++        if not entry.strip():
++            raise ValueError(
++                "'section_order' entries cannot be empty or whitespace-only."
++            )
++    return order
++
++
++def _format_sections(
++    formatter: HelpFormatter,
++    sections: cabc.Mapping[str, list[tuple[str, str]]],
++    default_section: str,
++    section_order: tuple[str, ...] | None,
++) -> None:
++    """Write grouped help sections in configured or default order."""
++    if not sections:
++        return
++
++    remaining = dict(sections)
++
++    if section_order is not None:
++        for name in section_order:
++            rows = remaining.pop(name, None)
++            if rows:
++                with formatter.section(name):
++                    formatter.write_dl(rows)
++
++    default_rows = remaining.pop(default_section, None)
++    if default_rows:
++        with formatter.section(default_section):
++            formatter.write_dl(default_rows)
++
++    for name, rows in remaining.items():
++        if rows:
++            with formatter.section(name):
++                formatter.write_dl(rows)
++
++
+ class Command:
+     """Commands are the basic building block of command line interfaces in
+     Click.  A basic command handles command line parsing and might dispatch
+@@ -984,6 +1042,14 @@ class Command:
+                         indicating that the command is deprecated and highlights
+                         its deprecation in --help. The message can be customized
+                         by using a string as the value.
++    :param help_section: Optional section title under which this command is
++        listed when displayed in a parent :class:`Group`'s help output.
++    :param section_order: Optional sequence of section titles controlling the
++        order in which option and subcommand sections are rendered in help
++        output.
++
++    .. versionchanged:: 8.5.1
++        Added ``help_section`` and ``section_order`` parameters.
+ 
+     .. versionchanged:: 8.2
+         This is the base class for all commands, not ``BaseCommand``.
+@@ -1032,6 +1098,8 @@ class Command:
+     no_args_is_help: bool
+     hidden: bool
+     deprecated: bool | str
++    help_section: str | None
++    section_order: tuple[str, ...] | None
+ 
+     def __init__(
+         self,
+@@ -1047,6 +1115,8 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        help_section: str | None = None,
++        section_order: cabc.Sequence[str] | None = None,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1076,9 +1146,11 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        self.help_section = _validate_help_section(help_section)
++        self.section_order = _validate_section_order(section_order)
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+-        return {
++        info_dict: dict[str, t.Any] = {
+             "name": self.name,
+             "params": [param.to_info_dict() for param in self.get_params(ctx)],
+             "help": self.help,
+@@ -1087,6 +1159,11 @@ class Command:
+             "hidden": self.hidden,
+             "deprecated": self.deprecated,
+         }
++        if self.help_section is not None:
++            info_dict["help_section"] = self.help_section
++        if self.section_order is not None:
++            info_dict["section_order"] = list(self.section_order)
++        return info_dict
+ 
+     def __repr__(self) -> str:
+         return f"<{self.__class__.__name__} {self.name}>"
+@@ -1295,15 +1372,18 @@ class Command:
+ 
+     def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes all the options into the formatter if they exist."""
+-        opts = []
++        sections: dict[str, list[tuple[str, str]]] = {}
++        default_section = _("Options")
++
+         for param in self.get_params(ctx):
++            if isinstance(param, Argument):
++                continue
+             rv = param.get_help_record(ctx)
+-            if rv is not None and not isinstance(param, Argument):
+-                opts.append(rv)
++            if rv is not None:
++                section = param.help_section or default_section
++                sections.setdefault(section, []).append(rv)
+ 
+-        if opts:
+-            with formatter.section(_("Options")):
+-                formatter.write_dl(opts)
++        _format_sections(formatter, sections, default_section, self.section_order)
+ 
+     def format_arguments(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes all arguments into the formatter, if at least one is documented.
+@@ -1993,15 +2073,16 @@ class Group(Command):
+         # allow for 3 times the default spacing
+         if len(commands):
+             limit = formatter.width - 6 - max(len(cmd[0]) for cmd in commands)
++            default_section = _("Commands")
++            sections: dict[str, list[tuple[str, str]]] = {}
+ 
+-            rows = []
+             for subcommand, cmd in commands:
+-                help = cmd.get_short_help_str(limit)
+-                rows.append((subcommand, help))
++                section = cmd.help_section or default_section
++                sections.setdefault(section, []).append(
++                    (subcommand, cmd.get_short_help_str(limit))
++                )
+ 
+-            if rows:
+-                with formatter.section(_("Commands")):
+-                    formatter.write_dl(rows)
++            _format_sections(formatter, sections, default_section, self.section_order)
+ 
+     def parse_args(self, ctx: Context, args: list[str]) -> list[str]:
+         if not args and self.no_args_is_help and not ctx.resilient_parsing:
+@@ -2255,10 +2336,12 @@ class Parameter(ABC):
+                         cannot be required, a ValueError will be raised otherwise.
+     :param help: the help string. It is dedented and get a deprecated label if
+         appropriate.
++    :param help_section: Optional section title used to group this
++        parameter (for non-argument parameters) in help output.
+ 
+     .. versionchanged:: 8.5.1
+         New ``help`` parameter to replace the one from :class:`Option` and
+-        :class:`Argument`.
++        :class:`Argument`. Added ``help_section`` parameter.
+ 
+     .. versionchanged:: 8.2.0
+         Introduction of ``deprecated``.
+@@ -2324,6 +2407,7 @@ class Parameter(ABC):
+     )
+     deprecated: bool | str
+     help: str | None
++    help_section: str | None
+ 
+     def __init__(
+         self,
+@@ -2352,6 +2436,7 @@ class Parameter(ABC):
+         | None = None,
+         deprecated: bool | str = False,
+         help: str | None = None,
++        help_section: str | None = None,
+     ) -> None:
+         self.name, self.opts, self.secondary_opts = self._parse_decls(
+             param_decls or (), expose_value
+@@ -2391,6 +2476,7 @@ class Parameter(ABC):
+             help = f"{help} {label}" if help else label
+ 
+         self.help = help
++        self.help_section = _validate_help_section(help_section)
+ 
+         if __debug__:
+             if self.type.is_composite and nargs != self.type.arity:
+@@ -2426,7 +2512,7 @@ class Parameter(ABC):
+ 
+         .. versionadded:: 8.0
+         """
+-        return {
++        info_dict: dict[str, t.Any] = {
+             "name": self.name,
+             "param_type_name": self.param_type_name,
+             "opts": self.opts,
+@@ -2439,6 +2525,9 @@ class Parameter(ABC):
+             "envvar": self.envvar,
+             "help": self.help,
+         }
++        if self.help_section is not None:
++            info_dict["help_section"] = self.help_section
++        return info_dict
+ 
+     def __repr__(self) -> str:
+         return f"<{self.__class__.__name__} {self.name}>"

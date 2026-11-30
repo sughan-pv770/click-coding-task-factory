@@ -1,0 +1,28 @@
+# Virtual environments
+.venv/
+venv/
+
+# Local caches & temporary worktrees
+.cache/
+.tmp/
+.harbor_runs/
+*.egg-info/
+build/
+dist/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment secrets
+.env
+.env.local
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

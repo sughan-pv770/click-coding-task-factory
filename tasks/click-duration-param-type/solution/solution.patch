@@ -1,0 +1,231 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..1b30a79 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -56,6 +56,8 @@ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
++from .types import DURATION as DURATION
++from .types import Duration as Duration
+ from .types import File as File
+ from .types import FLOAT as FLOAT
+ from .types import FloatRange as FloatRange
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..507f413 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -4,11 +4,13 @@ import abc
+ import collections.abc as cabc
+ import enum
+ import os
++import re
+ import stat
+ import sys
+ import typing as t
+ import uuid
+ from datetime import datetime
++from datetime import timedelta
+ from gettext import gettext as _
+ from gettext import ngettext
+ 
+@@ -1430,6 +1432,199 @@ BOOL: t.Final[BoolParamType] = BoolParamType()
+ UUID: t.Final[UUIDParameterType] = UUIDParameterType()
+ 
+ 
++_DURATION_UNIT_SECONDS: dict[str, float] = {
++    "w": 7 * 86400.0,
++    "d": 86400.0,
++    "h": 3600.0,
++    "m": 60.0,
++    "s": 1.0,
++    "ms": 0.001,
++}
++_DURATION_BARE_NUM_RE = re.compile(r"^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$")
++_DURATION_TOKEN_RE = re.compile(r"(\d+(?:\.\d+)?|\.\d+)\s*([a-zA-Z]+)")
++
++
++class DurationInfoDict(ParamTypeInfoDict):
++    min: float | None
++    max: float | None
++    clamp: bool
++    allow_negative: bool
++    default_unit: str | None
++
++
++class Duration(ParamType[timedelta]):
++    """Converts a human-readable duration string (such as ``"1h30m"``,
++    ``"500ms"``, or ``"2d 4h"``) into a :class:`datetime.timedelta`.
++    """
++
++    name = "duration"
++
++    def __init__(
++        self,
++        min: timedelta | str | None = None,
++        max: timedelta | str | None = None,
++        clamp: bool = False,
++        allow_negative: bool = False,
++        default_unit: str | None = None,
++    ) -> None:
++        if default_unit is not None:
++            norm_unit = default_unit.strip().lower()
++            if norm_unit not in _DURATION_UNIT_SECONDS:
++                raise ValueError(
++                    f"Unsupported default_unit {default_unit!r}. "
++                    f"Expected one of {tuple(_DURATION_UNIT_SECONDS)}."
++                )
++            default_unit = norm_unit
++
++        self.default_unit = default_unit
++        self.allow_negative = allow_negative
++        self.clamp = clamp
++        self.min = self._coerce_bound(min, "min")
++        self.max = self._coerce_bound(max, "max")
++
++        if self.min is not None and self.max is not None and self.min > self.max:
++            raise ValueError(
++                f"'min' duration ({self.min}) cannot be greater than 'max' ({self.max})."
++            )
++
++    def _coerce_bound(
++        self, bound: timedelta | str | None, label: str
++    ) -> timedelta | None:
++        if bound is None:
++            return None
++        if isinstance(bound, timedelta):
++            return bound
++        if isinstance(bound, str):
++            parsed = self._parse_duration_str(bound)
++            if parsed is None:
++                raise ValueError(f"Invalid {label} duration: {bound!r}.")
++            return parsed
++        raise ValueError(f"Invalid {label} duration type: {type(bound).__name__}.")
++
++    def _parse_duration_str(self, text: str) -> timedelta | None:
++        raw = text.strip()
++        if not raw:
++            return None
++
++        sign = 1.0
++        if raw[0] in ("+", "-"):
++            if raw[0] == "-":
++                sign = -1.0
++            body = raw[1:].strip()
++            if not body:
++                return None
++        else:
++            body = raw
++
++        if _DURATION_BARE_NUM_RE.fullmatch(body):
++            if self.default_unit is None:
++                return None
++            amount = float(body)
++            return timedelta(
++                seconds=sign * amount * _DURATION_UNIT_SECONDS[self.default_unit]
++            )
++
++        total_seconds = 0.0
++        seen_units: set[str] = set()
++        pos = 0
++        matched_any = False
++
++        while pos < len(body):
++            while pos < len(body) and body[pos].isspace():
++                pos += 1
++            if pos >= len(body):
++                break
++            m = _DURATION_TOKEN_RE.match(body, pos)
++            if m is None:
++                return None
++            amount_str, unit_raw = m.group(1), m.group(2)
++            unit = unit_raw.lower()
++            if unit not in _DURATION_UNIT_SECONDS:
++                return None
++            if unit in seen_units:
++                return None
++            seen_units.add(unit)
++            total_seconds += float(amount_str) * _DURATION_UNIT_SECONDS[unit]
++            matched_any = True
++            pos = m.end()
++
++        if not matched_any:
++            return None
++        return timedelta(seconds=sign * total_seconds)
++
++    def to_info_dict(self) -> DurationInfoDict:
++        return {
++            **super().to_info_dict(),
++            "min": self.min.total_seconds() if self.min is not None else None,
++            "max": self.max.total_seconds() if self.max is not None else None,
++            "clamp": self.clamp,
++            "allow_negative": self.allow_negative,
++            "default_unit": self.default_unit,
++        }
++
++    def get_metavar(self, param: Parameter, ctx: Context) -> str | None:
++        return "DURATION"
++
++    def convert(
++        self,
++        value: t.Any,
++        param: Parameter | None,
++        ctx: Context | None,
++    ) -> timedelta:
++        if isinstance(value, timedelta):
++            result = value
++        elif isinstance(value, str):
++            parsed = self._parse_duration_str(value)
++            if parsed is None:
++                self.fail(
++                    _("{value!r} is not a valid duration.").format(value=value),
++                    param,
++                    ctx,
++                )
++            result = parsed
++        else:
++            self.fail(
++                _("{value!r} is not a valid duration.").format(value=value),
++                param,
++                ctx,
++            )
++
++        if result < timedelta(0) and not self.allow_negative:
++            self.fail(
++                _("Duration {value!r} cannot be negative.").format(value=value),
++                param,
++                ctx,
++            )
++
++        if self.min is not None and result < self.min:
++            if self.clamp:
++                return self.min
++            self.fail(
++                _("Duration {value!r} is smaller than minimum {min}.").format(
++                    value=value, min=self.min
++                ),
++                param,
++                ctx,
++            )
++
++        if self.max is not None and result > self.max:
++            if self.clamp:
++                return self.max
++            self.fail(
++                _("Duration {value!r} is larger than maximum {max}.").format(
++                    value=value, max=self.max
++                ),
++                param,
++                ctx,
++            )
++
++        return result
++
++
++#: A human-readable duration parameter producing :class:`datetime.timedelta`.
++DURATION: t.Final[Duration] = Duration()
++
++
+ class OptionHelpExtra(t.TypedDict, total=False):
+     envvars: tuple[str, ...]
+     default: str

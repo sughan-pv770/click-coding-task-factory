@@ -1,0 +1,35 @@
+schema_version = "1.4"
+artifacts = [ "/app/src",]
+
+[metadata]
+title = "Context-Scoped Command Middleware, Execution Interceptors & Completion Filtering"
+author_name = "Sughan PV"
+team_name = "Team Pirates"
+repo = "pallets/click"
+repo_url = "https://github.com/pallets/click.git"
+base_tag = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+license = "BSD-3-Clause"
+difficulty = "hard"
+category = "feature-development"
+variation_axis = "context-lifecycle-and-shell-completion"
+subsystem = "core.Command / Group / CommandCollection / Context.invoke / shell_completion.ShellComplete"
+changed_files = [ "src/click/core.py", "src/click/shell_completion.py",]
+tags = [ "chain", "click", "command-collection", "context-lifecycle", "feature-development", "hard", "middleware", "python", "shell-completion",]
+generator_provider = "blueprint"
+generator_model = "spec-blueprint-v1 (agent-authored)"
+
+[verifier]
+timeout_sec = 300.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 900.0
+user = "agent"
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 2
+memory_mb = 2048
+storage_mb = 4096
+network_mode = "no-network"

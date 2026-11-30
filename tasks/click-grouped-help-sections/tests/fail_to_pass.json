@@ -1,0 +1,14 @@
+[
+  "test_feature_grouped_help_sections.py::test_all_hidden_command_section_is_suppressed",
+  "test_feature_grouped_help_sections.py::test_all_hidden_option_section_is_suppressed",
+  "test_feature_grouped_help_sections.py::test_command_collection_preserves_command_sections",
+  "test_feature_grouped_help_sections.py::test_command_without_sections_preserves_standard_layout",
+  "test_feature_grouped_help_sections.py::test_empty_or_unknown_section_order_entries_skipped",
+  "test_feature_grouped_help_sections.py::test_group_command_section_order",
+  "test_feature_grouped_help_sections.py::test_group_commands_grouped_into_named_sections",
+  "test_feature_grouped_help_sections.py::test_invalid_help_section_and_section_order_raise",
+  "test_feature_grouped_help_sections.py::test_option_section_order_overrides_default_order",
+  "test_feature_grouped_help_sections.py::test_options_grouped_into_named_sections",
+  "test_feature_grouped_help_sections.py::test_to_info_dict_exposes_sections_conditionally",
+  "test_feature_grouped_help_sections.py::test_unlisted_sections_follow_explicit_section_order"
+]

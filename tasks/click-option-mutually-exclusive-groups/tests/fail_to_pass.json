@@ -1,0 +1,17 @@
+[
+  "test_feature_mutually_exclusive_groups.py::test_auto_envvar_prefix_conflict_detected",
+  "test_feature_mutually_exclusive_groups.py::test_boolean_flag_pair_conflict",
+  "test_feature_mutually_exclusive_groups.py::test_conflicting_cli_options_raise_usage_error",
+  "test_feature_mutually_exclusive_groups.py::test_default_map_does_not_trigger_conflict",
+  "test_feature_mutually_exclusive_groups.py::test_defaults_do_not_trigger_conflict",
+  "test_feature_mutually_exclusive_groups.py::test_envvar_and_cli_conflict_detected",
+  "test_feature_mutually_exclusive_groups.py::test_help_output_and_to_info_dict",
+  "test_feature_mutually_exclusive_groups.py::test_independent_exclusive_groups_do_not_interfere",
+  "test_feature_mutually_exclusive_groups.py::test_multiple_and_count_options_in_exclusive_group",
+  "test_feature_mutually_exclusive_groups.py::test_neither_option_in_optional_exclusive_group_succeeds",
+  "test_feature_mutually_exclusive_groups.py::test_require_exclusive_groups_fails_when_none_supplied",
+  "test_feature_mutually_exclusive_groups.py::test_require_exclusive_groups_satisfied_by_envvar",
+  "test_feature_mutually_exclusive_groups.py::test_single_option_in_exclusive_group_succeeds",
+  "test_feature_mutually_exclusive_groups.py::test_subcommand_exclusive_group_works_independently",
+  "test_feature_mutually_exclusive_groups.py::test_validation_errors_on_invalid_definitions"
+]
