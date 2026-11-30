@@ -1,16 +1,10 @@
 {
   "name": "Click Coding Task Factory (Harbor v0.25 Docker Ready)",
-  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
-  "features": {
-    "ghcr.io/devcontainers/features/docker-in-docker:2": {
-      "version": "latest",
-      "moby": false
-    }
-  },
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
   "hostRequirements": {
     "cpus": 4
   },
-  "postCreateCommand": "python3 -m pip install --upgrade pip && pip install -e '.[deck]' && (harbor --version || harbor --help | head -n 5)",
+  "postCreateCommand": "python3 -m pip install --upgrade pip && python3 -m pip install -e '.[deck]' && (harbor --version || harbor --help | head -n 5)",
   "customizations": {
     "vscode": {
       "extensions": [
