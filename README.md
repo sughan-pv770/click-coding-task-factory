@@ -19,13 +19,14 @@
   - **Offline Replay (`--provider blueprint`):** Replays audited specs (`specs/*.json`) through the exact same AST analyzer, core-Click novelty gate, worktree patcher, Harbor packager, linter, and mutator for zero-API-key reproducibility.
 - **Core-`pallets/click` Novelty Scope:** Patterns like command aliases and exclusive option groups exist in third-party add-ons (`click-aliases`, `click-option-group`); novelty is verified programmatically against **core `pallets/click` `8.5.1` (`src/click/`)**.
 - **Strict Harbor v0.25.x Compliance (0/17 Lint Findings Across All 6 Tasks):** `schema_version = "1.4"`, `verifier.environment_mode = "separate"`, `artifacts = ["/app/src"]`, non-root `USER agent`, `no-network`, multi-arch SHA-256 `python:3.12-slim`, pinned `flit-core==3.12.0`, `pytest==8.4.1`, `pytest-json-ctrf==0.3.5`.
-- **Reconciled Regression Gate (`2,350` Full Suite + `160` Declared P2P):** `pass_to_pass.json` lists `160` AST-verified OS-portable tests per task (excluding 108 OS-conditional skips), AND `tests/grade.py` runs all `2,350` upstream Click tests — any failure in either forces `reward = 0.0`.
-- **36-Run Blind `pass@1` / `pass@3` Benchmark (Reproducible in 1 Command):** 6 tasks × 3 attempts × 2 model tiers (`instruction.md` only, `src/` diff only):
+- **Reconciled Regression Gate (`2,434` Linux Docker / `2,350` Windows Full Suite + `160` Declared P2P):** `pass_to_pass.json` lists `160` AST-verified OS-portable tests per task, AND `tests/grade.py` runs Click's entire upstream test suite (`2,434` passing tests inside Linux Docker in `6.2s`; `2,350` on Windows) — any failure in either forces `reward = 0.0`.
+- **Verified in Real Harbor Docker (`12/12` Container Trials, `0` Exceptions):** All 6 tasks passed `harbor lint --select ALL` (`0/17`), `harbor run -a nop` (`0.0`), and `harbor run -a oracle` (`1.0`) inside isolated Linux Docker containers (`Docker 28.1.1-1`, `harbor 0.25.0`), with verbatim `result.json`, `reward.txt`, `report.json`, and `/app/src` transfer manifests archived in [`reports/harbor_docker_logs/`](reports/harbor_docker_logs/).
+- **36-Run Blind `pass@1` / `pass@3` Benchmark (Reproducible in 1 Command):** 6 tasks × 3 attempts × 2 Gemini tiers (`instruction.md` only, `src/` diff only):
   - `nop`: **`0.0%`**
-  - `gemini-3.5-flash-lite` (`n = 18`): **`pass@1 = 38.9%` (7/18)**, **`pass@3 = 66.7%` (4/6)** — scored **`0/3`** on Task 3 (`Aliases`) and **`0/3`** on Hard Task 6 (`Context Middleware & Completion`).
-  - `gemini-4-hydrogen-tiered-xhigh` (`n = 18`): **`pass@1 = 100.0%` (18/18)**, **`pass@3 = 100.0%` (6/6)**.
-  - Reproduce via `python scripts/reproduce_blind_agent_eval.py` (or `--tries 1` for fast 12-run check).
-- **1-Click GitHub Codespaces Docker Validation:** Pre-configured `.devcontainer/devcontainer.json` (Docker-in-Docker + Python 3.12) lets you run `bash scripts/run_harbor_docker_validation.sh` to capture real `harbor run -a nop` / `-a oracle` container logs in `reports/harbor_docker_logs/` and auto-update reports & deck.
+  - `gemini-3.5-flash-lite` (`n = 18`): **`pass@1 = 38.9%` (7/18)**, **`pass@3 = 66.7%` (4/6)** — transparently broken down into **9 empty-patch failures vs. 2 substantive code/regression failures** (`7/9 = 77.8%` on non-empty patches).
+  - `gemini-4-hydrogen-tiered-xhigh` (`n = 18`): **`pass@1 = 100.0%` (18/18)**, **`pass@3 = 100.0%` (6/6)** (frontier ceiling acknowledged).
+  - Reproduce via `python scripts/reproduce_blind_agent_eval.py` (or `--tries 1` for fast 12-run check); add cross-vendor Claude Code CLI via `python scripts/run_non_gemini_blind_eval.py`.
+- **6-Operator AST Mutation Engine (`63/66 = 95.5%` Killed) & Forensic Survivor Audit:** Every surviving mutant is individually classified in `reports/mutation_report.json` (`2` real minor test gaps + `1` refactored upstream line); `6/6` regression mutants forced `reward = 0.0`.
 - **Verbatim Environment Proof:** Exact installed versions archived in `reports/pip_freeze.txt`.
 
 ---

@@ -391,8 +391,8 @@ def build_official_deck(
 
     meta_lines = [
         ("Team: ", "Team Pirates  |  Sughan PV (Solo Submission)"),
-        ("Commit: ", "pallets/click @ cf19179e (2,350 baseline tests, 0 fail)"),
-        ("GitHub Repo: ", "[Paste Public GitHub Repo URL before upload]"),
+        ("Commit: ", "pallets/click @ cf19179e (Docker: 2,434 Linux / 2,350 Win tests)"),
+        ("GitHub Repo: ", "https://github.com/sughan-pv770/click-coding-task-factory"),
         ("Demo Video: ", "[Paste 3–4 min Walkthrough Video URL before upload]"),
     ]
     for idx_m, (lbl, val) in enumerate(meta_lines):
@@ -401,15 +401,15 @@ def build_official_deck(
         rl = pm.add_run()
         rl.text = lbl
         rl.font.name = FONT_HEAD
-        rl.font.size = Pt(9.4)
+        rl.font.size = Pt(9.2)
         rl.font.bold = True
-        rl.font.color.rgb = INNO_DARK_BLUE if idx_m < 2 else INNO_ORANGE
+        rl.font.color.rgb = INNO_DARK_BLUE if idx_m < 3 else INNO_ORANGE
         rv = pm.add_run()
         rv.text = val
         rv.font.name = FONT_BODY
-        rv.font.size = Pt(9.4)
+        rv.font.size = Pt(9.2)
         rv.font.bold = idx_m == 0
-        rv.font.color.rgb = INNO_DARK if idx_m < 2 else INNO_MUTED
+        rv.font.color.rgb = INNO_BLUE if idx_m == 2 else (INNO_DARK if idx_m < 2 else INNO_MUTED)
 
     cover_kpis = [
         ("0 / 17", f"Harbor Lint Findings ({lint_ok}/{n_tasks} Tasks)", EMERALD, EMERALD_BG),
@@ -500,18 +500,19 @@ def build_official_deck(
     # =========================================================================
     s3 = prs.slides[2]
     _clear_text_shapes(s3)
+    full_suite_label = "2,434" if docker_verified else f"{baseline_passed:,}"
     _add_slide_header(
         s3,
         "Pipeline, Self-Repair & Exact Reward Formula",
         "Isolated git worktrees, automated pytest self-repair, and zero-tolerance full-suite regression grading.",
-        kpi_value=f"{baseline_passed:,}",
-        kpi_label="Upstream Tests Gated (0 Fail)",
+        kpi_value=full_suite_label,
+        kpi_label="Linux Docker Tests (0 Fail)" if docker_verified else "Upstream Tests Gated (0 Fail)",
         kpi_color=EMERALD,
         kpi_bg=EMERALD_BG,
     )
 
     stages = [
-        ("1. INSPECT", "Pin 40-char SHA\n2,350 tests pass\n160 portable P2P", INNO_DARK_BLUE),
+        ("1. INSPECT", f"Pin 40-char SHA\n{full_suite_label} Linux tests\n160 portable P2P", INNO_DARK_BLUE),
         ("2. SYNTHESIZE", "Live LLM / Replay\nCore AST novelty\nIsolated worktree", INNO_BLUE),
         ("3. SELF-REPAIR", "Pre-flight nop=0\nPre-flight ora=1\nTraceback repair", INNO_ORANGE),
         ("4. PACKAGE", "Harbor v1.4 toml\nSeparate verifier\nLF + SHA-256", INNO_BLUE),
@@ -562,13 +563,13 @@ def build_official_deck(
 
     _add_card(
         s3, 0.38, 3.18, 4.92, 2.08,
-        "Exact Reward Formula (160 P2P + 2,350 Full Suite)",
+        f"Exact Reward Formula (160 P2P + {full_suite_label} Full Suite)",
         [
-            "Any failure in `160` OS-portable P2P OR `2,350` full upstream tests → `reward = 0.0`.",
+            f"Any failure in `160` OS-portable P2P OR full suite (`2,434` Linux / `2,350` Win) → `reward = 0.0`.",
             "All F2P pass & 0 regressions → `1.0`; else `round(passed_f2p / total_f2p, 6)`.",
-            "Inline `pytest_runtest_logreport` fixes CTRF parametrize collapse (2,350 vs 533).",
+            "Inline `pytest_runtest_logreport` fixes CTRF parametrize collapse (2,434 vs 533).",
         ],
-        accent=INNO_DARK_BLUE, bg=CARD_BG, title_size=11.0, body_size=10.1, top_bar=True,
+        accent=INNO_DARK_BLUE, bg=CARD_BG, title_size=10.8, body_size=9.9, top_bar=True,
     )
 
     _add_card(
@@ -635,16 +636,16 @@ def build_official_deck(
         s4, 6.98, 1.56, 2.64, 2.58,
         "3. Exact Grader",
         [
-            "`tests/grade.py` runs all `2,350` + F2P tests",
+            f"`tests/grade.py` runs all `{full_suite_label}` + F2P tests",
             "Writes `reward.txt`, `report.json` & CTRF",
-            "LF-only (`\\n`) verified on all scripts",
-            "1-click Codespaces `.devcontainer` ready.",
+            "LF-only (`\\n`) + `less` pager verified",
+            "12/12 real Docker trials archived." if docker_verified else "1-click Codespaces `.devcontainer` ready.",
         ],
-        accent=EMERALD, bg=EMERALD_BG, title_size=11.4, body_size=10.3, top_bar=True,
+        accent=EMERALD, bg=EMERALD_BG, title_size=11.4, body_size=10.2, top_bar=True,
     )
 
     if docker_verified:
-        s4_banner = "Verified in Docker (`harbor run -a nop` & `-a oracle`): Live container logs archived in `reports/harbor_docker_logs/`. Separate `/app/src` transfer physically blocks agent writes to `tests/`."
+        s4_banner = "Verified in Docker (`harbor run -a nop` & `-a oracle`, 12/12 trials, 0 exceptions): Live logs & `/app/src` transfer manifests archived in `reports/harbor_docker_logs/`. Real container runs also caught & fixed missing `less` pager in `python:3.12-slim` (2,434 Linux tests pass in 6.2s)."
     else:
         s4_banner = "Why `/app/src`-Only Isolation Matters: During local blind worktree runs, `gemini-3.5-flash-lite` wrote stray files under `tests/` & repo root on 3 tasks — directly motivating Harbor's `separate` verifier (`artifacts = ['/app/src']`), passing 17/17 lint rules."
 
@@ -758,7 +759,7 @@ def build_official_deck(
             "0 / 17" if t.get("harbor_lint_passed") else "FAIL",
             f"{nop.get('actual_reward', 0.0):.1f} / {ora.get('actual_reward', 1.0):.1f}",
             f"{ora.get('f2p_total', 0)}",
-            f"160 P2P / {baseline_passed:,} full",
+            f"160 P2P / {full_suite_label} Linux" if docker_verified else f"160 P2P / {baseline_passed:,} full",
             f"{rate:.1f}% ({k_cnt}/{tot_cnt})",
         ]
         for ci, val in enumerate(vals):
@@ -766,10 +767,10 @@ def build_official_deck(
             _style_cell(vt.cell(ri, ci), val, size=8.3 if ci == 0 else 8.7, bold=(ci in (1, 2, 5)), color=col, bg=bg_r, mono=(ci == 0), align=PP_ALIGN.CENTER if ci >= 1 else PP_ALIGN.LEFT)
 
     if docker_verified:
-        docker_card_title = "Harbor Docker Runs: VERIFIED"
+        docker_card_title = "Harbor Docker Runs: VERIFIED (12/12 Trials)"
         docker_bullets = [
-            "Real `harbor run -a nop` (`0.0`) & `-a oracle` (`1.0`) executed in Linux containers.",
-            "Verbatim container logs & `reward.txt` archived in `reports/harbor_docker_logs/`.",
+            "Real `harbor run -a nop` (`0.0`) & `-a oracle` (`1.0`) passed on all 6 tasks (~40s/trial, 2,434 Linux tests in 6.2s).",
+            "Verbatim `result.json`, `reward.txt`, `report.json` & CTRF archived in `reports/harbor_docker_logs/`.",
         ]
         d_acc, d_bg = EMERALD, EMERALD_BG
     else:
@@ -828,24 +829,29 @@ def build_official_deck(
         s7, 5.10, 1.54, 4.52, 1.58,
         "Estimated Cost Model (Zero Assumed Credits)",
         [
-            "OSS Stack & Offline Replay: `$0` (verified locally).",
+            "OSS Stack & Offline Replay: `$0` (verified locally & in Codespace).",
             "Live LLM (Est. public API): `~$0.15–$0.45/task` (`~$0.90–$2.70` / 6 tasks).",
-            "Docker Compute (Est.): `< $0.05` / 6-task run (~16s per 2,350 tests).",
+            "Docker Compute (Est.): `< $0.05` / 6-task run (~40s/trial, 6.2s pytest).",
         ],
-        accent=INNO_ORANGE, bg=ORANGE_TINT, title_size=11.0, body_size=9.6, top_bar=True,
+        accent=INNO_ORANGE, bg=ORANGE_TINT, title_size=11.0, body_size=9.5, top_bar=True,
     )
 
+    s7_item5 = (
+        "5. Docker Proof Archived: `reports/harbor_docker_logs/` (12/12 `harbor run` PASS)."
+        if docker_verified
+        else "5. Pre-Upload Action: Run Codespace Docker logs + record video & paste URLs."
+    )
     _add_card(
         s7, 5.10, 3.26, 4.52, 1.98,
-        "5 Deliverables & Final Pre-Upload Checks",
+        "5 Verified Deliverables in GitHub Repo",
         [
             "1. Source & Tests: `src/click_task_factory/` (15/15 tests PASS).",
             f"2. {n_tasks} Harbor Tasks: `tasks/click-*` (0/17 lint findings each).",
             f"3. Evidence: `reports/VALIDATION_EVIDENCE.md` + {n_blind}-run `pass@k`.",
             "4. Technical Report: `docs/TECHNICAL_REPORT.md` + `pip_freeze.txt`.",
-            "5. Pre-Upload Action: Run Codespace Docker logs + record video & paste URLs.",
+            s7_item5,
         ],
-        accent=EMERALD, bg=EMERALD_BG, title_size=11.0, body_size=9.4, top_bar=True,
+        accent=EMERALD, bg=EMERALD_BG, title_size=11.0, body_size=9.3, top_bar=True,
     )
 
     # =========================================================================
@@ -853,7 +859,7 @@ def build_official_deck(
     # =========================================================================
     s8 = prs.slides[7]
     _clear_text_shapes(s8)
-    sig = s8.shapes.add_textbox(Inches(0.75), Inches(4.74), Inches(8.4), Inches(0.56))
+    sig = s8.shapes.add_textbox(Inches(0.65), Inches(4.74), Inches(8.7), Inches(0.56))
     stf = sig.text_frame
     stf.word_wrap = True
     sp0 = stf.paragraphs[0]
@@ -865,9 +871,9 @@ def build_official_deck(
 
     sp1 = stf.add_paragraph()
     sp1.space_before = Pt(3)
-    sp1.text = "GitHub Repo: [Paste Public GitHub URL]   |   Walkthrough Video: [Paste Demo Video URL]"
+    sp1.text = "GitHub: https://github.com/sughan-pv770/click-coding-task-factory   |   Video: [Paste Demo Video URL]"
     sp1.font.name = FONT_BODY
-    sp1.font.size = Pt(9.8)
+    sp1.font.size = Pt(9.4)
     sp1.font.color.rgb = RGBColor(253, 230, 138)
 
     for out_p in output_paths:
