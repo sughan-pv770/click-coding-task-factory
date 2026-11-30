@@ -1,0 +1,128 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 12,
+            "passed": 12,
+            "failed": 0,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1796042108.230494,
+            "stop": 1796042108.3201475
+        },
+        "tests": [
+            {
+                "name": "test_feature_prompt_retry_and_validator.py::test_prompt_attempts_exceeded_exception_class",
+                "status": "passed",
+                "duration": 0.0005811350001749815,
+                "start": 1796042108.3079817,
+                "stop": 1796042108.3087988,
+                "retries": 0,
+                "file_path": "test_feature_prompt_retry_and_validator.py"
+            },
+            {
+                "name": "test_feature_prompt_retry_and_validator.py::test_prompt_max_attempts_succeeds_before_limit",
+                "status": "passed",
+                "duration": 0.0010019900000770576,
+                "start": 1796042108.3089652,
+                "stop": 1796042108.3101082,
+                "retries": 0,
+                "file_path": "test_feature_prompt_retry_and_validator.py"
+            },
+            {
+                "name": "test_feature_prompt_retry_and_validator.py::test_prompt_max_attempts_raises_on_type_errors",
+                "status": "passed",
+                "duration": 0.0008168549993570196,
+                "start": 1796042108.3102655,
+                "stop": 1796042108.31121,
+                "retries": 0,
+                "file_path": "test_feature_prompt_retry_and_validator.py"
+            },
+            {
+                "name": "test_feature_prompt_retry_and_validator.py::test_prompt_max_attempts_counts_empty_input",
+                "status": "passed",
+                "duration": 0.0007039359998088912,
+                "start": 1796042108.311372,
+                "stop": 1796042108.312199,
+                "retries": 0,
+                "file_path": "test_feature_prompt_retry_and_validator.py"
+            },
+            {
+                "name": "test_feature_prompt_retry_and_validator.py::test_prompt_validator_accepts_and_transforms_value",
+                "status": "passed",
+                "duration": 0.0007707059994572774,
+                "start": 1796042108.3123388,
+                "stop": 1796042108.313233,
+                "retries": 0,
+                "file_path": "test_feature_prompt_retry_and_validator.py"
+            },
+            {
+                "name": "test_feature_prompt_retry_and_validator.py::test_prompt_validator_returning_none_keeps_value",
+                "status": "passed",
+                "duration": 0.0006165069999042316,
+                "start": 1796042108.3133962,
+                "stop": 1796042108.3141382,
+                "retries": 0,
+                "file_path": "test_feature_prompt_retry_and_validator.py"
+            },
+            {
+                "name": "test_feature_prompt_retry_and_validator.py::test_prompt_validator_exhausts_max_attempts",
+                "status": "passed",
+                "duration": 0.0006650380009887158,
+                "start": 1796042108.3142707,
+                "stop": 1796042108.315052,
+                "retries": 0,
+                "file_path": "test_feature_prompt_retry_and_validator.py"
+            },
+            {
+                "name": "test_feature_prompt_retry_and_validator.py::test_prompt_validator_runs_before_confirmation_prompt",
+                "status": "passed",
+                "duration": 0.0006114389998401748,
+                "start": 1796042108.3151855,
+                "stop": 1796042108.3159282,
+                "retries": 0,
+                "file_path": "test_feature_prompt_retry_and_validator.py"
+            },
+            {
+                "name": "test_feature_prompt_retry_and_validator.py::test_prompt_confirmation_mismatch_counts_toward_max_attempts",
+                "status": "passed",
+                "duration": 0.000725859999874956,
+                "start": 1796042108.316059,
+                "stop": 1796042108.3169167,
+                "retries": 0,
+                "file_path": "test_feature_prompt_retry_and_validator.py"
+            },
+            {
+                "name": "test_feature_prompt_retry_and_validator.py::test_prompt_validator_masks_hidden_input_in_error_message",
+                "status": "passed",
+                "duration": 0.0007897939995018532,
+                "start": 1796042108.3171017,
+                "stop": 1796042108.3180137,
+                "retries": 0,
+                "file_path": "test_feature_prompt_retry_and_validator.py"
+            },
+            {
+                "name": "test_feature_prompt_retry_and_validator.py::test_confirm_max_attempts_succeeds_and_fails",
+                "status": "passed",
+                "duration": 0.0010979720009345328,
+                "start": 1796042108.3181486,
+                "stop": 1796042108.3193703,
+                "retries": 0,
+                "file_path": "test_feature_prompt_retry_and_validator.py"
+            },
+            {
+                "name": "test_feature_prompt_retry_and_validator.py::test_invalid_max_attempts_raises_value_error",
+                "status": "passed",
+                "duration": 0.0003841110001303605,
+                "start": 1796042108.319516,
+                "stop": 1796042108.3200073,
+                "retries": 0,
+                "file_path": "test_feature_prompt_retry_and_validator.py"
+            }
+        ]
+    }
+}

@@ -1,0 +1,170 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 12,
+            "passed": 0,
+            "failed": 12,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1796041680.1838355,
+            "stop": 1796041680.5101883
+        },
+        "tests": [
+            {
+                "name": "test_feature_duration_param_type.py::test_duration_exports_and_singleton",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0006639670000367914,
+                "start": 1796041680.268046,
+                "stop": 1796041680.2865176,
+                "retries": 0,
+                "file_path": "test_feature_duration_param_type.py",
+                "trace": "/tests/test_feature_duration_param_type.py:8: in test_duration_exports_and_singleton\n    assert hasattr(click, \"Duration\")\nE   AssertionError: assert False\nE    +  where False = hasattr(click, 'Duration')",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_feature_duration_param_type.py::test_duration_parses_valid_expressions",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.000534284000423213,
+                "start": 1796041680.2867112,
+                "stop": 1796041680.2942915,
+                "retries": 11,
+                "file_path": "test_feature_duration_param_type.py",
+                "tags": [
+                    "parametrize::('raw', 'expected')::[('500ms', datetime.timedelta(microseconds=500000)), ('30s', datetime.timedelta(seconds=30)), ('5m', datetime.timedelta(seconds=300)), ('2h', datetime.timedelta(seconds=7200)), ('3d', datetime.timedelta(days=3)), ('1w', datetime.timedelta(days=7)), ('1h30m15s', datetime.timedelta(seconds=5415)), ('2d 4h 30m 250ms', datetime.timedelta(days=2, seconds=16200, microseconds=250000)), ('1.5h', datetime.timedelta(seconds=5400)), ('1H30M', datetime.timedelta(seconds=5400)), ('+45s', datetime.timedelta(seconds=45)), ('0s', datetime.timedelta(0))]"
+                ],
+                "trace": "/tests/test_feature_duration_param_type.py:33: in test_duration_parses_valid_expressions\n    assert click.DURATION.convert(raw, None, None) == expected\n           ^^^^^^^^^^^^^^\nsrc/click/__init__.py:144: in __getattr__\n    raise AttributeError(name)\nE   AttributeError: DURATION",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_duration_param_type.py::test_duration_rejects_invalid_strings",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00048226800026895944,
+                "start": 1796041680.3692896,
+                "stop": 1796041680.3756022,
+                "retries": 10,
+                "file_path": "test_feature_duration_param_type.py",
+                "tags": [
+                    "parametrize::bad::['', '   ', '30', '10x', '1h2h', '5m 10M', '1h foo', 'abc', '-', '+', 'ms']"
+                ],
+                "trace": "/tests/test_feature_duration_param_type.py:54: in test_duration_rejects_invalid_strings\n    click.DURATION.convert(bad, None, None)\n    ^^^^^^^^^^^^^^\nsrc/click/__init__.py:144: in __getattr__\n    raise AttributeError(name)\nE   AttributeError: DURATION",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_duration_param_type.py::test_duration_rejects_non_string_non_timedelta",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00043531700066523626,
+                "start": 1796041680.4503157,
+                "stop": 1796041680.4566288,
+                "retries": 0,
+                "file_path": "test_feature_duration_param_type.py",
+                "trace": "/tests/test_feature_duration_param_type.py:59: in test_duration_rejects_non_string_non_timedelta\n    click.DURATION.convert(42, None, None)\n    ^^^^^^^^^^^^^^\nsrc/click/__init__.py:144: in __getattr__\n    raise AttributeError(name)\nE   AttributeError: DURATION",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_duration_param_type.py::test_duration_default_unit_parses_bare_numbers",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0003926329991372768,
+                "start": 1796041680.4567897,
+                "stop": 1796041680.4630957,
+                "retries": 0,
+                "file_path": "test_feature_duration_param_type.py",
+                "trace": "/tests/test_feature_duration_param_type.py:63: in test_duration_default_unit_parses_bare_numbers\n    d_sec = click.Duration(default_unit=\"s\")\n            ^^^^^^^^^^^^^^\nsrc/click/__init__.py:144: in __getattr__\n    raise AttributeError(name)\nE   AttributeError: Duration",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_duration_param_type.py::test_duration_negative_handling",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00043869199998880504,
+                "start": 1796041680.4632545,
+                "stop": 1796041680.469477,
+                "retries": 0,
+                "file_path": "test_feature_duration_param_type.py",
+                "trace": "/tests/test_feature_duration_param_type.py:75: in test_duration_negative_handling\n    click.DURATION.convert(\"-5m\", None, None)\n    ^^^^^^^^^^^^^^\nsrc/click/__init__.py:144: in __getattr__\n    raise AttributeError(name)\nE   AttributeError: DURATION",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_duration_param_type.py::test_duration_min_max_bounds_without_clamp",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0003993939999418217,
+                "start": 1796041680.4696355,
+                "stop": 1796041680.4773345,
+                "retries": 0,
+                "file_path": "test_feature_duration_param_type.py",
+                "trace": "/tests/test_feature_duration_param_type.py:85: in test_duration_min_max_bounds_without_clamp\n    bounded = click.Duration(min=\"10s\", max=timedelta(minutes=5))\n              ^^^^^^^^^^^^^^\nsrc/click/__init__.py:144: in __getattr__\n    raise AttributeError(name)\nE   AttributeError: Duration",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_duration_param_type.py::test_duration_min_max_with_clamping",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0004014570004073903,
+                "start": 1796041680.4775314,
+                "stop": 1796041680.4838488,
+                "retries": 0,
+                "file_path": "test_feature_duration_param_type.py",
+                "trace": "/tests/test_feature_duration_param_type.py:97: in test_duration_min_max_with_clamping\n    clamped = click.Duration(min=\"10s\", max=\"1m\", clamp=True)\n              ^^^^^^^^^^^^^^\nsrc/click/__init__.py:144: in __getattr__\n    raise AttributeError(name)\nE   AttributeError: Duration",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_duration_param_type.py::test_duration_constructor_validation",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0004196440004307078,
+                "start": 1796041680.484007,
+                "stop": 1796041680.4904041,
+                "retries": 0,
+                "file_path": "test_feature_duration_param_type.py",
+                "trace": "/tests/test_feature_duration_param_type.py:108: in test_duration_constructor_validation\n    click.Duration(default_unit=\"years\")\n    ^^^^^^^^^^^^^^\nsrc/click/__init__.py:144: in __getattr__\n    raise AttributeError(name)\nE   AttributeError: Duration",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_duration_param_type.py::test_duration_timedelta_passthrough_respects_bounds",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0003914829994755564,
+                "start": 1796041680.490578,
+                "stop": 1796041680.4968235,
+                "retries": 0,
+                "file_path": "test_feature_duration_param_type.py",
+                "trace": "/tests/test_feature_duration_param_type.py:116: in test_duration_timedelta_passthrough_respects_bounds\n    bounded = click.Duration(min=\"1m\", max=\"10m\")\n              ^^^^^^^^^^^^^^\nsrc/click/__init__.py:144: in __getattr__\n    raise AttributeError(name)\nE   AttributeError: Duration",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_duration_param_type.py::test_duration_in_cli_command_and_help",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0004055030003655702,
+                "start": 1796041680.4969826,
+                "stop": 1796041680.5034711,
+                "retries": 0,
+                "file_path": "test_feature_duration_param_type.py",
+                "trace": "/tests/test_feature_duration_param_type.py:126: in test_duration_in_cli_command_and_help\n    type=click.Duration(min=\"1s\", max=\"1h\"),\n         ^^^^^^^^^^^^^^\nsrc/click/__init__.py:144: in __getattr__\n    raise AttributeError(name)\nE   AttributeError: Duration",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_duration_param_type.py::test_duration_to_info_dict",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00038637400029983837,
+                "start": 1796041680.503632,
+                "stop": 1796041680.5100164,
+                "retries": 0,
+                "file_path": "test_feature_duration_param_type.py",
+                "trace": "/tests/test_feature_duration_param_type.py:150: in test_duration_to_info_dict\n    dt = click.Duration(\n         ^^^^^^^^^^^^^^\nsrc/click/__init__.py:144: in __getattr__\n    raise AttributeError(name)\nE   AttributeError: Duration",
+                "message": "The test failed in the call phase"
+            }
+        ]
+    }
+}

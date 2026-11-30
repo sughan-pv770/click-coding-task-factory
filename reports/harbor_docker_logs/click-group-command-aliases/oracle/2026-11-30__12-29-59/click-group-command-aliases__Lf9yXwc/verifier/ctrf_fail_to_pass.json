@@ -1,0 +1,146 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 14,
+            "passed": 14,
+            "failed": 0,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1796041821.3506541,
+            "stop": 1796041821.4491522
+        },
+        "tests": [
+            {
+                "name": "test_feature_group_command_aliases.py::test_decorator_aliases_invoke_command",
+                "status": "passed",
+                "duration": 0.0016235140010394389,
+                "start": 1796041821.4331646,
+                "stop": 1796041821.4350471,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_invoked_subcommand_and_info_name_are_canonical",
+                "status": "passed",
+                "duration": 0.0007698540011915611,
+                "start": 1796041821.4352193,
+                "stop": 1796041821.4361336,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_add_command_accepts_extra_aliases",
+                "status": "passed",
+                "duration": 0.0010659350009518676,
+                "start": 1796041821.4362772,
+                "stop": 1796041821.4374967,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_group_constructor_registers_command_aliases",
+                "status": "passed",
+                "duration": 0.0006787180000173976,
+                "start": 1796041821.4376469,
+                "stop": 1796041821.4384449,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_alias_collision_with_existing_command_raises",
+                "status": "passed",
+                "duration": 0.00038019600015104515,
+                "start": 1796041821.4385908,
+                "stop": 1796041821.4390798,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_alias_collision_with_existing_alias_raises",
+                "status": "passed",
+                "duration": 0.00036267000086809276,
+                "start": 1796041821.4392068,
+                "stop": 1796041821.4396923,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_command_name_colliding_with_existing_alias_raises",
+                "status": "passed",
+                "duration": 0.0003347969995957101,
+                "start": 1796041821.4398139,
+                "stop": 1796041821.4402466,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_alias_same_as_canonical_or_empty_raises",
+                "status": "passed",
+                "duration": 0.00033304600037808996,
+                "start": 1796041821.440382,
+                "stop": 1796041821.4408135,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_help_displays_aliases_inline_without_duplicate_rows",
+                "status": "passed",
+                "duration": 0.0021622350004690816,
+                "start": 1796041821.440929,
+                "stop": 1796041821.4432225,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_chain_mode_works_with_aliases",
+                "status": "passed",
+                "duration": 0.0008295040006487397,
+                "start": 1796041821.443404,
+                "stop": 1796041821.4443648,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_token_normalize_func_applies_to_aliases",
+                "status": "passed",
+                "duration": 0.0006850079998912406,
+                "start": 1796041821.4445093,
+                "stop": 1796041821.445315,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_nested_subgroup_aliases",
+                "status": "passed",
+                "duration": 0.0011660630007099826,
+                "start": 1796041821.4455023,
+                "stop": 1796041821.4468272,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_shell_complete_includes_matching_aliases",
+                "status": "passed",
+                "duration": 0.0007956339995871531,
+                "start": 1796041821.4469967,
+                "stop": 1796041821.4479365,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_to_info_dict_emits_aliases_only_when_configured",
+                "status": "passed",
+                "duration": 0.0007239659998958814,
+                "start": 1796041821.4481,
+                "stop": 1796041821.4489775,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py"
+            }
+        ]
+    }
+}

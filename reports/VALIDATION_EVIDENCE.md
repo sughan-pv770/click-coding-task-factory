@@ -6,16 +6,16 @@
 - **Harbor CLI Version:** `0.25.0` (see verbatim `reports/pip_freeze.txt`)
 - **Synthesis Mode of This Run:** `blueprint` (live LLM mode via `--provider litellm --seed <N>` or `--provider claude-cli`)
 - **Regression Gate Scope:** Full Click upstream suite (**`2350`** passing tests) **AND** **`160`** declared cross-platform `pass_to_pass.json` assertions per task — any single failure in either forces `reward = 0.0`
-- **Validation Execution Mode:** `local-worktree` (`docker_available=False`)
-- **Generated At (UTC):** `2026-11-30T06:19:55.527433+00:00`
+- **Validation Execution Mode:** `harbor-docker` (`docker_available=True`)
+- **Generated At (UTC):** `2026-11-30T12:35:32.460016+00:00`
 
 ## Executive Summary
 
 | Quality Gate | Result | Details |
 |---|---|---|
 | Harbor Static Linter (`harbor lint --select ALL`) | **6/6 PASS** | Zero findings across all 17 Harbor v0.25 rules (`separate` verifier, non-root `agent`, SHA-256 pinned image, pinned deps) |
-| Baseline (`nop`) Check (Expected Reward = `0.0`) | **6/6 PASS** | 0/101 `fail_to_pass` tests pass on baseline; 0 failures across `2350` upstream tests (`local-worktree`) |
-| Oracle (`oracle`) Check (Expected Reward = `1.0`) | **6/6 PASS** | 101/101 `fail_to_pass` tests pass + 0 failures across `2350` upstream tests (`local-worktree`) |
+| Baseline (`nop`) Check (Expected Reward = `0.0`) | **6/6 PASS** | 0/101 `fail_to_pass` tests pass on baseline; 0 failures across `2350` upstream tests (`harbor-docker`) |
+| Oracle (`oracle`) Check (Expected Reward = `1.0`) | **6/6 PASS** | 101/101 `fail_to_pass` tests pass + 0 failures across `2350` upstream tests (`harbor-docker`) |
 | 6-Operator AST Mutation Testing (`>= 80%` gate) | **63/66 KILLED (95.5%)** | 3 surviving mutant(s) reported transparently below; 6/6 regression mutants forced `reward = 0.0` |
 | 6-Axis Variation Diversity Audit | **PASS** | 6/6 distinct axes, max pairwise 3-gram Jaccard = `0.0389` |
 | Closed-Loop Self-Repair Verification | **2/2 PASS** | `tests/test_synthesizer_self_repair.py` proves `synthesize_task()` catches both broken implementations and vacuous `nop` tests in isolated worktrees and repairs from real pytest tracebacks |
@@ -140,11 +140,7 @@ Each task was evaluated against up to 10 automatically synthesized AST mutants a
 2. **Exact Environment Proof:** Every installed package version is archived verbatim in `reports/pip_freeze.txt`.
 3. **Windows vs. Linux Line Endings (`CRLF` vs `LF`):** The packager enforces `newline='\n'` on all generated files and the validator enforces `lf_line_endings == True`.
 4. **Docker Container Validation Status:** 
-   - **NOT YET RUN IN DOCKER (`local-worktree` only on this Windows host):** Docker Desktop is not installed on this authoring machine; all `nop`, `oracle`, blind-agent, and mutation runs executed the **exact `tests/grade.py` verifier script** in pristine `git worktree` sandboxes at commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, and every task passed `harbor lint --select ALL` with **0 findings**. To run real `harbor run -a nop` and `-a oracle` inside Docker (e.g., via our pre-configured `.devcontainer/devcontainer.json` in a free GitHub Codespace), execute:
-   ```bash
-   bash scripts/run_harbor_docker_validation.sh
-   ```
-   This automatically archives all container trial logs into `reports/harbor_docker_logs/`, updates `reports/validation_summary.json`, and regenerates `reports/VALIDATION_EVIDENCE.md` and the submission deck with verified `harbor-docker` status.
+   - **VERIFIED IN DOCKER (`harbor-docker`):** All `nop` and `oracle` passes executed directly via `harbor run` inside isolated Linux containers; verbatim logs and `reward.txt` artifacts are archived under `reports/harbor_docker_logs/`.
 
 ### Synthesis & Pre-Flight Attempt Trace
 

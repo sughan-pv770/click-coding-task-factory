@@ -1,0 +1,35 @@
+{
+  "reward": 1.0,
+  "fail_to_pass": {
+    "passed": 14,
+    "total": 14,
+    "details": {
+      "test_feature_group_command_aliases.py::test_add_command_accepts_extra_aliases": "passed",
+      "test_feature_group_command_aliases.py::test_alias_collision_with_existing_alias_raises": "passed",
+      "test_feature_group_command_aliases.py::test_alias_collision_with_existing_command_raises": "passed",
+      "test_feature_group_command_aliases.py::test_alias_same_as_canonical_or_empty_raises": "passed",
+      "test_feature_group_command_aliases.py::test_chain_mode_works_with_aliases": "passed",
+      "test_feature_group_command_aliases.py::test_command_name_colliding_with_existing_alias_raises": "passed",
+      "test_feature_group_command_aliases.py::test_decorator_aliases_invoke_command": "passed",
+      "test_feature_group_command_aliases.py::test_group_constructor_registers_command_aliases": "passed",
+      "test_feature_group_command_aliases.py::test_help_displays_aliases_inline_without_duplicate_rows": "passed",
+      "test_feature_group_command_aliases.py::test_invoked_subcommand_and_info_name_are_canonical": "passed",
+      "test_feature_group_command_aliases.py::test_nested_subgroup_aliases": "passed",
+      "test_feature_group_command_aliases.py::test_shell_complete_includes_matching_aliases": "passed",
+      "test_feature_group_command_aliases.py::test_to_info_dict_emits_aliases_only_when_configured": "passed",
+      "test_feature_group_command_aliases.py::test_token_normalize_func_applies_to_aliases": "passed"
+    }
+  },
+  "pass_to_pass": {
+    "passed": 160,
+    "total": 160,
+    "suite_total_observed": 2459,
+    "suite_failed_tests": [],
+    "missing_or_failed_declared": [],
+    "pytest_returncode": 0
+  },
+  "regression_failed": 0,
+  "f2p_pytest_returncode": 0,
+  "f2p_output_tail": "..............                                                           [100%]\n14 passed in 0.10s\n\n",
+  "p2p_output_tail": "........................................................................ [  2%]\n........................................................................ [  5%]\n........................................................................ [  8%]\n................................x....................................... [ 11%]\n........................................................................ [ 14%]\n........................................................................ [ 17%]\n........................................................................ [ 20%]\n........................................................................ [ 23%]\n........................................................................ [ 26%]\n........................................................................ [ 29%]\n........................................................................ [ 32%]\n........................................................................ [ 35%]\n........................................................................ [ 38%]\n........................................................................ [ 40%]\n........................................................................ [ 43%]\n........................................................................ [ 46%]\n........................................................................ [ 49%]\n........................................................................ [ 52%]\n........................................................................ [ 55%]\n........................................................................ [ 58%]\n........................................................................ [ 61%]\n....................................sssssssssssssssssssss............... [ 64%]\n...ss................................................................... [ 67%]\n........................................................................ [ 70%]\n........................................................................ [ 73%]\n.......s................................................................ [ 76%]\n........................................................................ [ 79%]\n........................................................................ [ 81%]\n........................................................................ [ 84%]\n........................................................................ [ 87%]\n........................................................................ [ 90%]\n........................................................................ [ 93%]\n........................................................................ [ 96%]\n........................................................................ [ 99%]\n...........                                                              [100%]\n2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.26s\n\n"
+}

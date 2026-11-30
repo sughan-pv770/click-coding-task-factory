@@ -1,0 +1,200 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 15,
+            "passed": 0,
+            "failed": 15,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1796041966.3208754,
+            "stop": 1796041967.1140027
+        },
+        "tests": [
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_single_option_in_exclusive_group_succeeds",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0006431469992094208,
+                "start": 1796041966.4030762,
+                "stop": 1796041966.4624736,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py",
+                "trace": "/tests/test_feature_mutually_exclusive_groups.py:9: in test_single_option_in_exclusive_group_succeeds\n    @click.option(\"--yaml\", \"fmt_yaml\", is_flag=True, exclusive_group=\"format\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:3004: in __init__\n    super().__init__(\nE   TypeError: Parameter.__init__() got an unexpected keyword argument 'exclusive_group'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_neither_option_in_optional_exclusive_group_succeeds",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005464220002977527,
+                "start": 1796041966.4626987,
+                "stop": 1796041966.5216105,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py",
+                "trace": "/tests/test_feature_mutually_exclusive_groups.py:22: in test_neither_option_in_optional_exclusive_group_succeeds\n    @click.option(\"--yaml\", \"fmt_yaml\", is_flag=True, exclusive_group=\"format\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:3004: in __init__\n    super().__init__(\nE   TypeError: Parameter.__init__() got an unexpected keyword argument 'exclusive_group'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_conflicting_cli_options_raise_usage_error",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005105700001877267,
+                "start": 1796041966.521835,
+                "stop": 1796041966.5687184,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py",
+                "trace": "/tests/test_feature_mutually_exclusive_groups.py:35: in test_conflicting_cli_options_raise_usage_error\n    @click.option(\"--yaml\", \"fmt_yaml\", is_flag=True, exclusive_group=\"format\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:3004: in __init__\n    super().__init__(\nE   TypeError: Parameter.__init__() got an unexpected keyword argument 'exclusive_group'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_defaults_do_not_trigger_conflict",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0004742250002891524,
+                "start": 1796041966.5689309,
+                "stop": 1796041966.6098156,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py",
+                "trace": "/tests/test_feature_mutually_exclusive_groups.py:50: in test_defaults_do_not_trigger_conflict\n    @click.option(\"--socket\", \"sock\", default=\"/tmp/app.sock\", exclusive_group=\"target\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:3004: in __init__\n    super().__init__(\nE   TypeError: Parameter.__init__() got an unexpected keyword argument 'exclusive_group'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_default_map_does_not_trigger_conflict",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005064540000603301,
+                "start": 1796041966.6100185,
+                "stop": 1796041966.650929,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py",
+                "trace": "/tests/test_feature_mutually_exclusive_groups.py:71: in test_default_map_does_not_trigger_conflict\n    @click.option(\"--socket\", \"sock\", exclusive_group=\"target\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:3004: in __init__\n    super().__init__(\nE   TypeError: Parameter.__init__() got an unexpected keyword argument 'exclusive_group'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_envvar_and_cli_conflict_detected",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005076839997855132,
+                "start": 1796041966.651127,
+                "stop": 1796041966.698943,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py",
+                "trace": "/tests/test_feature_mutually_exclusive_groups.py:88: in test_envvar_and_cli_conflict_detected\n    @click.option(\"--password\", exclusive_group=\"auth\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:3004: in __init__\n    super().__init__(\nE   TypeError: Parameter.__init__() got an unexpected keyword argument 'exclusive_group'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_auto_envvar_prefix_conflict_detected",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005298180003592279,
+                "start": 1796041966.6991582,
+                "stop": 1796041966.755897,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py",
+                "trace": "/tests/test_feature_mutually_exclusive_groups.py:107: in test_auto_envvar_prefix_conflict_detected\n    @click.option(\"--key-file\", exclusive_group=\"auth\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:3004: in __init__\n    super().__init__(\nE   TypeError: Parameter.__init__() got an unexpected keyword argument 'exclusive_group'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_independent_exclusive_groups_do_not_interfere",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005653999996866332,
+                "start": 1796041966.75612,
+                "stop": 1796041966.7991614,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py",
+                "trace": "/tests/test_feature_mutually_exclusive_groups.py:127: in test_independent_exclusive_groups_do_not_interfere\n    @click.option(\"--verbose\", is_flag=True, exclusive_group=\"verbosity\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:3004: in __init__\n    super().__init__(\nE   TypeError: Parameter.__init__() got an unexpected keyword argument 'exclusive_group'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_require_exclusive_groups_fails_when_none_supplied",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005261509986667079,
+                "start": 1796041966.7994077,
+                "stop": 1796041966.841511,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py",
+                "trace": "/tests/test_feature_mutually_exclusive_groups.py:140: in test_require_exclusive_groups_fails_when_none_supplied\n    @click.option(\"--password\", exclusive_group=\"auth\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:3004: in __init__\n    super().__init__(\nE   TypeError: Parameter.__init__() got an unexpected keyword argument 'exclusive_group'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_require_exclusive_groups_satisfied_by_envvar",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00048691400024836184,
+                "start": 1796041966.8417094,
+                "stop": 1796041966.8839145,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py",
+                "trace": "/tests/test_feature_mutually_exclusive_groups.py:159: in test_require_exclusive_groups_satisfied_by_envvar\n    @click.option(\"--password\", exclusive_group=\"auth\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:3004: in __init__\n    super().__init__(\nE   TypeError: Parameter.__init__() got an unexpected keyword argument 'exclusive_group'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_multiple_and_count_options_in_exclusive_group",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.000524482001310389,
+                "start": 1796041966.8841236,
+                "stop": 1796041966.9268267,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py",
+                "trace": "/tests/test_feature_mutually_exclusive_groups.py:174: in test_multiple_and_count_options_in_exclusive_group\n    @click.option(\"--all-items\", is_flag=True, exclusive_group=\"filter\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:3004: in __init__\n    super().__init__(\nE   TypeError: Parameter.__init__() got an unexpected keyword argument 'exclusive_group'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_boolean_flag_pair_conflict",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005587509995166329,
+                "start": 1796041966.9270372,
+                "stop": 1796041966.971604,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py",
+                "trace": "/tests/test_feature_mutually_exclusive_groups.py:187: in test_boolean_flag_pair_conflict\n    @click.option(\"--offline\", is_flag=True, exclusive_group=\"mode\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:3004: in __init__\n    super().__init__(\nE   TypeError: Parameter.__init__() got an unexpected keyword argument 'exclusive_group'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_validation_errors_on_invalid_definitions",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005317800005286699,
+                "start": 1796041966.9718268,
+                "stop": 1796041967.0086741,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py",
+                "trace": "/tests/test_feature_mutually_exclusive_groups.py:200: in test_validation_errors_on_invalid_definitions\n    click.Option([\"--a\"], exclusive_group=\"\")\nsrc/click/core.py:3004: in __init__\n    super().__init__(\nE   TypeError: Parameter.__init__() got an unexpected keyword argument 'exclusive_group'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_help_output_and_to_info_dict",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.000599631999648409,
+                "start": 1796041967.0088801,
+                "stop": 1796041967.0658267,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py",
+                "trace": "/tests/test_feature_mutually_exclusive_groups.py:211: in test_help_output_and_to_info_dict\n    @click.option(\"--json\", \"fmt_json\", is_flag=True, exclusive_group=\"format\", help=\"JSON output.\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:3004: in __init__\n    super().__init__(\nE   TypeError: Parameter.__init__() got an unexpected keyword argument 'exclusive_group'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_subcommand_exclusive_group_works_independently",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005950560007477179,
+                "start": 1796041967.0660567,
+                "stop": 1796041967.1137743,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py",
+                "trace": "/tests/test_feature_mutually_exclusive_groups.py:237: in test_subcommand_exclusive_group_works_independently\n    @click.option(\"--url\", exclusive_group=\"src\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:3004: in __init__\n    super().__init__(\nE   TypeError: Parameter.__init__() got an unexpected keyword argument 'exclusive_group'",
+                "message": "The test failed in the call phase"
+            }
+        ]
+    }
+}

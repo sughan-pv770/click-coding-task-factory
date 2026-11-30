@@ -1,0 +1,188 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 14,
+            "passed": 0,
+            "failed": 14,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1796041774.3322282,
+            "stop": 1796041774.9611602
+        },
+        "tests": [
+            {
+                "name": "test_feature_group_command_aliases.py::test_decorator_aliases_invoke_command",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.000722282999959134,
+                "start": 1796041774.4095144,
+                "stop": 1796041774.4773703,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py",
+                "trace": "/tests/test_feature_group_command_aliases.py:12: in test_decorator_aliases_invoke_command\n    @cli.command(aliases=[\"dep\", \"d\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1853: in decorator\n    cmd: Command = command(*args, **kwargs)(f)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'aliases'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_invoked_subcommand_and_info_name_are_canonical",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0006493749988294439,
+                "start": 1796041774.4776301,
+                "stop": 1796041774.5205503,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py",
+                "trace": "/tests/test_feature_group_command_aliases.py:32: in test_invoked_subcommand_and_info_name_are_canonical\n    @cli.command(aliases=[\"st\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1853: in decorator\n    cmd: Command = command(*args, **kwargs)(f)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'aliases'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_add_command_accepts_extra_aliases",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00046888599990779767,
+                "start": 1796041774.520772,
+                "stop": 1796041774.5248568,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py",
+                "trace": "/tests/test_feature_group_command_aliases.py:54: in test_add_command_accepts_extra_aliases\n    cli.add_command(build, aliases=[\"b\", \"compile\"])\nE   TypeError: Group.add_command() got an unexpected keyword argument 'aliases'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_group_constructor_registers_command_aliases",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.000416148999647703,
+                "start": 1796041774.5250192,
+                "stop": 1796041774.535763,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py",
+                "trace": "/tests/test_feature_group_command_aliases.py:62: in test_group_constructor_registers_command_aliases\n    @click.command(aliases=[\"rm\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'aliases'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_alias_collision_with_existing_command_raises",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005806830004075891,
+                "start": 1796041774.5359516,
+                "stop": 1796041774.5825846,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py",
+                "trace": "/tests/test_feature_group_command_aliases.py:83: in test_alias_collision_with_existing_command_raises\n    @cli.command(aliases=[\"status\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1853: in decorator\n    cmd: Command = command(*args, **kwargs)(f)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'aliases'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_alias_collision_with_existing_alias_raises",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005352749994926853,
+                "start": 1796041774.5828042,
+                "stop": 1796041774.6250913,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py",
+                "trace": "/tests/test_feature_group_command_aliases.py:93: in test_alias_collision_with_existing_alias_raises\n    @cli.command(aliases=[\"s\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1853: in decorator\n    cmd: Command = command(*args, **kwargs)(f)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'aliases'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_command_name_colliding_with_existing_alias_raises",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0006251089998841053,
+                "start": 1796041774.6253128,
+                "stop": 1796041774.6724858,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py",
+                "trace": "/tests/test_feature_group_command_aliases.py:108: in test_command_name_colliding_with_existing_alias_raises\n    @cli.command(aliases=[\"run\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1853: in decorator\n    cmd: Command = command(*args, **kwargs)(f)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'aliases'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_alias_same_as_canonical_or_empty_raises",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0004643399997803499,
+                "start": 1796041774.672701,
+                "stop": 1796041774.676658,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py",
+                "trace": "/tests/test_feature_group_command_aliases.py:120: in test_alias_same_as_canonical_or_empty_raises\n    click.Command(\"deploy\", aliases=[\"\"])\nE   TypeError: Command.__init__() got an unexpected keyword argument 'aliases'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_help_displays_aliases_inline_without_duplicate_rows",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0004978999995728373,
+                "start": 1796041774.6768184,
+                "stop": 1796041774.7172732,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py",
+                "trace": "/tests/test_feature_group_command_aliases.py:134: in test_help_displays_aliases_inline_without_duplicate_rows\n    @cli.command(aliases=[\"dep\", \"d\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1853: in decorator\n    cmd: Command = command(*args, **kwargs)(f)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'aliases'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_chain_mode_works_with_aliases",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005247199987934437,
+                "start": 1796041774.7175128,
+                "stop": 1796041774.763881,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py",
+                "trace": "/tests/test_feature_group_command_aliases.py:158: in test_chain_mode_works_with_aliases\n    @cli.command(aliases=[\"b\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1853: in decorator\n    cmd: Command = command(*args, **kwargs)(f)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'aliases'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_token_normalize_func_applies_to_aliases",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005791219991806429,
+                "start": 1796041774.7640834,
+                "stop": 1796041774.8056476,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py",
+                "trace": "/tests/test_feature_group_command_aliases.py:177: in test_token_normalize_func_applies_to_aliases\n    @cli.command(aliases=[\"dep\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1853: in decorator\n    cmd: Command = command(*args, **kwargs)(f)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'aliases'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_nested_subgroup_aliases",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005810729999211617,
+                "start": 1796041774.8058612,
+                "stop": 1796041774.8645573,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py",
+                "trace": "/tests/test_feature_group_command_aliases.py:192: in test_nested_subgroup_aliases\n    @cli.group(aliases=[\"cfg\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1905: in decorator\n    cmd: Group = group(*args, **kwargs)(f)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1743: in __init__\n    super().__init__(name, **kwargs)\nE   TypeError: Command.__init__() got an unexpected keyword argument 'aliases'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_shell_complete_includes_matching_aliases",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005819050002173753,
+                "start": 1796041774.8647826,
+                "stop": 1796041774.9085026,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py",
+                "trace": "/tests/test_feature_group_command_aliases.py:211: in test_shell_complete_includes_matching_aliases\n    @cli.command(aliases=[\"dep\", \"push\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1853: in decorator\n    cmd: Command = command(*args, **kwargs)(f)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'aliases'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_group_command_aliases.py::test_to_info_dict_emits_aliases_only_when_configured",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005887859997528722,
+                "start": 1796041774.9087253,
+                "stop": 1796041774.960887,
+                "retries": 0,
+                "file_path": "test_feature_group_command_aliases.py",
+                "trace": "/tests/test_feature_group_command_aliases.py:237: in test_to_info_dict_emits_aliases_only_when_configured\n    @cli.command(aliases=[\"d\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1853: in decorator\n    cmd: Command = command(*args, **kwargs)(f)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'aliases'",
+                "message": "The test failed in the call phase"
+            }
+        ]
+    }
+}

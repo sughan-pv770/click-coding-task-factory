@@ -1,0 +1,11 @@
+{
+    "task": {
+        "path": "/workspaces/click-coding-task-factory/tasks/click-prompt-retry-and-validator"
+    },
+    "trial_name": "click-prompt-retry-and-validator__2HPA2qR",
+    "trials_dir": "/workspaces/click-coding-task-factory/reports/harbor_docker_logs/click-prompt-retry-and-validator/nop/2026-11-30__12-33-59",
+    "agent": {
+        "name": "nop"
+    },
+    "job_id": "12606d92-2305-403f-8fb2-ae92fed5cfb4"
+}

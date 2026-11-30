@@ -1,0 +1,13 @@
+{
+    "jobs_dir": "/workspaces/click-coding-task-factory/reports/harbor_docker_logs/click-option-mutually-exclusive-groups/nop",
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "/workspaces/click-coding-task-factory/tasks/click-option-mutually-exclusive-groups"
+        }
+    ]
+}

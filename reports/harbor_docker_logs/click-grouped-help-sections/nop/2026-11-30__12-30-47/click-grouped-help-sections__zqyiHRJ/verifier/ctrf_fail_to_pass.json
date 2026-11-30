@@ -1,0 +1,164 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 12,
+            "passed": 0,
+            "failed": 12,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1796041869.9392967,
+            "stop": 1796041870.6134381
+        },
+        "tests": [
+            {
+                "name": "test_feature_grouped_help_sections.py::test_options_grouped_into_named_sections",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0009732969992910512,
+                "start": 1796041870.03646,
+                "stop": 1796041870.1134088,
+                "retries": 0,
+                "file_path": "test_feature_grouped_help_sections.py",
+                "trace": "/tests/test_feature_grouped_help_sections.py:10: in test_options_grouped_into_named_sections\n    @click.option(\"--format\", \"fmt\", help=\"Output format.\", help_section=\"Output\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:3004: in __init__\n    super().__init__(\nE   TypeError: Parameter.__init__() got an unexpected keyword argument 'help_section'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_grouped_help_sections.py::test_option_section_order_overrides_default_order",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0008177160007107886,
+                "start": 1796041870.1137629,
+                "stop": 1796041870.1693132,
+                "retries": 0,
+                "file_path": "test_feature_grouped_help_sections.py",
+                "trace": "/tests/test_feature_grouped_help_sections.py:32: in test_option_section_order_overrides_default_order\n    @click.option(\"--format\", \"fmt\", help=\"Format.\", help_section=\"Output\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:3004: in __init__\n    super().__init__(\nE   TypeError: Parameter.__init__() got an unexpected keyword argument 'help_section'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_grouped_help_sections.py::test_unlisted_sections_follow_explicit_section_order",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.000606331000199134,
+                "start": 1796041870.169569,
+                "stop": 1796041870.213881,
+                "retries": 0,
+                "file_path": "test_feature_grouped_help_sections.py",
+                "trace": "/tests/test_feature_grouped_help_sections.py:47: in test_unlisted_sections_follow_explicit_section_order\n    @click.option(\"--proxy\", help=\"Proxy.\", help_section=\"Network\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:3004: in __init__\n    super().__init__(\nE   TypeError: Parameter.__init__() got an unexpected keyword argument 'help_section'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_grouped_help_sections.py::test_all_hidden_option_section_is_suppressed",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0006062210004529334,
+                "start": 1796041870.2140965,
+                "stop": 1796041870.2678227,
+                "retries": 0,
+                "file_path": "test_feature_grouped_help_sections.py",
+                "trace": "/tests/test_feature_grouped_help_sections.py:62: in test_all_hidden_option_section_is_suppressed\n    @click.option(\"--secret\", hidden=True, help=\"Hidden.\", help_section=\"Internal\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:3004: in __init__\n    super().__init__(\nE   TypeError: Parameter.__init__() got an unexpected keyword argument 'help_section'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_grouped_help_sections.py::test_empty_or_unknown_section_order_entries_skipped",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0006172869998408714,
+                "start": 1796041870.268098,
+                "stop": 1796041870.3168414,
+                "retries": 0,
+                "file_path": "test_feature_grouped_help_sections.py",
+                "trace": "/tests/test_feature_grouped_help_sections.py:76: in test_empty_or_unknown_section_order_entries_skipped\n    @click.option(\"--key\", help=\"Key.\", help_section=\"Auth\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:3004: in __init__\n    super().__init__(\nE   TypeError: Parameter.__init__() got an unexpected keyword argument 'help_section'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_grouped_help_sections.py::test_group_commands_grouped_into_named_sections",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0006817530002081185,
+                "start": 1796041870.3170645,
+                "stop": 1796041870.3708022,
+                "retries": 0,
+                "file_path": "test_feature_grouped_help_sections.py",
+                "trace": "/tests/test_feature_grouped_help_sections.py:92: in test_group_commands_grouped_into_named_sections\n    @cli.command(help_section=\"Database\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1853: in decorator\n    cmd: Command = command(*args, **kwargs)(f)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'help_section'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_grouped_help_sections.py::test_group_command_section_order",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0013955350004835054,
+                "start": 1796041870.371024,
+                "stop": 1796041870.4210424,
+                "retries": 0,
+                "file_path": "test_feature_grouped_help_sections.py",
+                "trace": "/tests/test_feature_grouped_help_sections.py:121: in test_group_command_section_order\n    @click.group(section_order=[\"Deployment\", \"Database\", \"Commands\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1743: in __init__\n    super().__init__(name, **kwargs)\nE   TypeError: Command.__init__() got an unexpected keyword argument 'section_order'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_grouped_help_sections.py::test_all_hidden_command_section_is_suppressed",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0006876739989820635,
+                "start": 1796041870.4213204,
+                "stop": 1796041870.4707336,
+                "retries": 0,
+                "file_path": "test_feature_grouped_help_sections.py",
+                "trace": "/tests/test_feature_grouped_help_sections.py:149: in test_all_hidden_command_section_is_suppressed\n    @cli.command(help_section=\"Admin\", hidden=True)\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1853: in decorator\n    cmd: Command = command(*args, **kwargs)(f)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'help_section'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_grouped_help_sections.py::test_command_collection_preserves_command_sections",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005901880003875704,
+                "start": 1796041870.4709558,
+                "stop": 1796041870.519724,
+                "retries": 0,
+                "file_path": "test_feature_grouped_help_sections.py",
+                "trace": "/tests/test_feature_grouped_help_sections.py:169: in test_command_collection_preserves_command_sections\n    @g1.command(help_section=\"Storage\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1853: in decorator\n    cmd: Command = command(*args, **kwargs)(f)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'help_section'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_grouped_help_sections.py::test_invalid_help_section_and_section_order_raise",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005604939997283509,
+                "start": 1796041870.5199347,
+                "stop": 1796041870.5580263,
+                "retries": 0,
+                "file_path": "test_feature_grouped_help_sections.py",
+                "trace": "/tests/test_feature_grouped_help_sections.py:191: in test_invalid_help_section_and_section_order_raise\n    click.Option([\"--a\"], help_section=\"\")\nsrc/click/core.py:3004: in __init__\n    super().__init__(\nE   TypeError: Parameter.__init__() got an unexpected keyword argument 'help_section'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_grouped_help_sections.py::test_to_info_dict_exposes_sections_conditionally",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0006676829998468747,
+                "start": 1796041870.5582852,
+                "stop": 1796041870.6066098,
+                "retries": 0,
+                "file_path": "test_feature_grouped_help_sections.py",
+                "trace": "/tests/test_feature_grouped_help_sections.py:204: in test_to_info_dict_exposes_sections_conditionally\n    @click.option(\"--token\", help_section=\"Auth\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:374: in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:3004: in __init__\n    super().__init__(\nE   TypeError: Parameter.__init__() got an unexpected keyword argument 'help_section'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_grouped_help_sections.py::test_command_without_sections_preserves_standard_layout",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005560970002989052,
+                "start": 1796041870.6068423,
+                "stop": 1796041870.613239,
+                "retries": 0,
+                "file_path": "test_feature_grouped_help_sections.py",
+                "trace": "/tests/test_feature_grouped_help_sections.py:224: in test_command_without_sections_preserves_standard_layout\n    assert hello.help_section is None\n           ^^^^^^^^^^^^^^^^^^\nE   AttributeError: 'Command' object has no attribute 'help_section'. Did you mean: '_help_option'?",
+                "message": "The test failed in the call phase"
+            }
+        ]
+    }
+}

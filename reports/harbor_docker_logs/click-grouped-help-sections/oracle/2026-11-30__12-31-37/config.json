@@ -1,0 +1,8 @@
+{
+    "jobs_dir": "/workspaces/click-coding-task-factory/reports/harbor_docker_logs/click-grouped-help-sections/oracle",
+    "tasks": [
+        {
+            "path": "/workspaces/click-coding-task-factory/tasks/click-grouped-help-sections"
+        }
+    ]
+}

@@ -1,0 +1,5 @@
+Agent 'nop' does not declare an options_model; leftover kwargs are ignored
+Skipping image OS validation for hb__e5161592da16f573cc7237277d06e895: docker inspect returned 1
+Agent 'nop' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Collecting main service artifacts
+Skipping image OS validation for hb__49d37ab2403e23cee8ef7e292d739e21: docker inspect returned 1

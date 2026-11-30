@@ -1,0 +1,128 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 12,
+            "passed": 12,
+            "failed": 0,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1796041918.858212,
+            "stop": 1796041918.958133
+        },
+        "tests": [
+            {
+                "name": "test_feature_grouped_help_sections.py::test_options_grouped_into_named_sections",
+                "status": "passed",
+                "duration": 0.003096833999734372,
+                "start": 1796041918.9425688,
+                "stop": 1796041918.9459612,
+                "retries": 0,
+                "file_path": "test_feature_grouped_help_sections.py"
+            },
+            {
+                "name": "test_feature_grouped_help_sections.py::test_option_section_order_overrides_default_order",
+                "status": "passed",
+                "duration": 0.0011782109986597789,
+                "start": 1796041918.946194,
+                "stop": 1796041918.9475594,
+                "retries": 0,
+                "file_path": "test_feature_grouped_help_sections.py"
+            },
+            {
+                "name": "test_feature_grouped_help_sections.py::test_unlisted_sections_follow_explicit_section_order",
+                "status": "passed",
+                "duration": 0.0009737680011312477,
+                "start": 1796041918.947721,
+                "stop": 1796041918.9488242,
+                "retries": 0,
+                "file_path": "test_feature_grouped_help_sections.py"
+            },
+            {
+                "name": "test_feature_grouped_help_sections.py::test_all_hidden_option_section_is_suppressed",
+                "status": "passed",
+                "duration": 0.0008185259994206717,
+                "start": 1796041918.9489877,
+                "stop": 1796041918.9499323,
+                "retries": 0,
+                "file_path": "test_feature_grouped_help_sections.py"
+            },
+            {
+                "name": "test_feature_grouped_help_sections.py::test_empty_or_unknown_section_order_entries_skipped",
+                "status": "passed",
+                "duration": 0.0009249450004062965,
+                "start": 1796041918.9500763,
+                "stop": 1796041918.951142,
+                "retries": 0,
+                "file_path": "test_feature_grouped_help_sections.py"
+            },
+            {
+                "name": "test_feature_grouped_help_sections.py::test_group_commands_grouped_into_named_sections",
+                "status": "passed",
+                "duration": 0.0009106240004257415,
+                "start": 1796041918.9512815,
+                "stop": 1796041918.9523165,
+                "retries": 0,
+                "file_path": "test_feature_grouped_help_sections.py"
+            },
+            {
+                "name": "test_feature_grouped_help_sections.py::test_group_command_section_order",
+                "status": "passed",
+                "duration": 0.0008576950003771344,
+                "start": 1796041918.9524868,
+                "stop": 1796041918.953465,
+                "retries": 0,
+                "file_path": "test_feature_grouped_help_sections.py"
+            },
+            {
+                "name": "test_feature_grouped_help_sections.py::test_all_hidden_command_section_is_suppressed",
+                "status": "passed",
+                "duration": 0.0007433040000250912,
+                "start": 1796041918.9536371,
+                "stop": 1796041918.9545271,
+                "retries": 0,
+                "file_path": "test_feature_grouped_help_sections.py"
+            },
+            {
+                "name": "test_feature_grouped_help_sections.py::test_command_collection_preserves_command_sections",
+                "status": "passed",
+                "duration": 0.0007987469989529927,
+                "start": 1796041918.9546669,
+                "stop": 1796041918.9555826,
+                "retries": 0,
+                "file_path": "test_feature_grouped_help_sections.py"
+            },
+            {
+                "name": "test_feature_grouped_help_sections.py::test_invalid_help_section_and_section_order_raise",
+                "status": "passed",
+                "duration": 0.00039843299964559264,
+                "start": 1796041918.9557157,
+                "stop": 1796041918.95622,
+                "retries": 0,
+                "file_path": "test_feature_grouped_help_sections.py"
+            },
+            {
+                "name": "test_feature_grouped_help_sections.py::test_to_info_dict_exposes_sections_conditionally",
+                "status": "passed",
+                "duration": 0.0004682849994424032,
+                "start": 1796041918.956361,
+                "stop": 1796041918.9569376,
+                "retries": 0,
+                "file_path": "test_feature_grouped_help_sections.py"
+            },
+            {
+                "name": "test_feature_grouped_help_sections.py::test_command_without_sections_preserves_standard_layout",
+                "status": "passed",
+                "duration": 0.00079753400041227,
+                "start": 1796041918.957066,
+                "stop": 1796041918.9579742,
+                "retries": 0,
+                "file_path": "test_feature_grouped_help_sections.py"
+            }
+        ]
+    }
+}

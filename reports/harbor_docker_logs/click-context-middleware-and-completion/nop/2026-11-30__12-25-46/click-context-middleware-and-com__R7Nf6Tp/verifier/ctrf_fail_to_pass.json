@@ -1,0 +1,200 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 15,
+            "passed": 0,
+            "failed": 15,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1796041585.370847,
+            "stop": 1796041585.924007
+        },
+        "tests": [
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_onion_order_and_return_transformation",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005781199997727526,
+                "start": 1796041585.4520175,
+                "stop": 1796041585.478113,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py",
+                "trace": "/tests/test_feature_context_middleware_and_completion.py:22: in test_onion_order_and_return_transformation\n    @click.command(middleware=[mw1])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'middleware'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_add_middleware_works_as_decorator_and_validates_callable",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0004920810006296961,
+                "start": 1796041585.4783127,
+                "stop": 1796041585.4871826,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py",
+                "trace": "/tests/test_feature_context_middleware_and_completion.py:40: in test_add_middleware_works_as_decorator_and_validates_callable\n    @cmd.add_middleware\n     ^^^^^^^^^^^^^^^^^^\nE   AttributeError: 'Command' object has no attribute 'add_middleware'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_middleware_short_circuit_skips_inner_and_callback",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00041558799966878723,
+                "start": 1796041585.4873638,
+                "stop": 1796041585.4985375,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py",
+                "trace": "/tests/test_feature_context_middleware_and_completion.py:67: in test_middleware_short_circuit_skips_inner_and_callback\n    @click.command(middleware=[guard, inner])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'middleware'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_middleware_exception_interception_and_call_on_close_lifo",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00040508299935027026,
+                "start": 1796041585.4986994,
+                "stop": 1796041585.5099978,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py",
+                "trace": "/tests/test_feature_context_middleware_and_completion.py:88: in test_middleware_exception_interception_and_call_on_close_lifo\n    @click.command(middleware=[catch_mw])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'middleware'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_uncaught_exception_runs_call_on_close_once",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0004121329993722611,
+                "start": 1796041585.5101612,
+                "stop": 1796041585.5218146,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py",
+                "trace": "/tests/test_feature_context_middleware_and_completion.py:105: in test_uncaught_exception_runs_call_on_close_once\n    @click.command(middleware=[pass_mw])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'middleware'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_nested_group_inheritance_and_no_double_execution",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0004386019991216017,
+                "start": 1796041585.5219753,
+                "stop": 1796041585.5665798,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py",
+                "trace": "/tests/test_feature_context_middleware_and_completion.py:131: in test_nested_group_inheritance_and_no_double_execution\n    @click.group(middleware=[root_mw])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1743: in __init__\n    super().__init__(name, **kwargs)\nE   TypeError: Command.__init__() got an unexpected keyword argument 'middleware'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_inherit_middleware_false_stops_at_leaf_or_intermediate_group",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0004935229990223888,
+                "start": 1796041585.5667663,
+                "stop": 1796041585.609522,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py",
+                "trace": "/tests/test_feature_context_middleware_and_completion.py:173: in test_inherit_middleware_false_stops_at_leaf_or_intermediate_group\n    @click.group(middleware=[root_mw])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1743: in __init__\n    super().__init__(name, **kwargs)\nE   TypeError: Command.__init__() got an unexpected keyword argument 'middleware'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_group_invoke_without_command_and_result_callback",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0004881450004177168,
+                "start": 1796041585.6097238,
+                "stop": 1796041585.6540935,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py",
+                "trace": "/tests/test_feature_context_middleware_and_completion.py:204: in test_group_invoke_without_command_and_result_callback\n    @click.group(invoke_without_command=True, middleware=[g_mw])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1743: in __init__\n    super().__init__(name, **kwargs)\nE   TypeError: Command.__init__() got an unexpected keyword argument 'middleware'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_chain_mode_respects_per_subcommand_inheritance_and_transforms_result_callback",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005336239992175251,
+                "start": 1796041585.6543014,
+                "stop": 1796041585.6999953,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py",
+                "trace": "/tests/test_feature_context_middleware_and_completion.py:225: in test_chain_mode_respects_per_subcommand_inheritance_and_transforms_result_callback\n    @click.group(chain=True, middleware=[chain_mw])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1743: in __init__\n    super().__init__(name, **kwargs)\nE   TypeError: Command.__init__() got an unexpected keyword argument 'middleware'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_command_collection_runs_collection_source_and_command_middleware",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005557070007853326,
+                "start": 1796041585.7002084,
+                "stop": 1796041585.7435598,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py",
+                "trace": "/tests/test_feature_context_middleware_and_completion.py:261: in test_command_collection_runs_collection_source_and_command_middleware\n    @click.group(middleware=[src_mw])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1743: in __init__\n    super().__init__(name, **kwargs)\nE   TypeError: Command.__init__() got an unexpected keyword argument 'middleware'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_ctx_invoke_and_forward_run_only_target_middleware_no_double_parent",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0004957480005032266,
+                "start": 1796041585.7437687,
+                "stop": 1796041585.7855155,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py",
+                "trace": "/tests/test_feature_context_middleware_and_completion.py:298: in test_ctx_invoke_and_forward_run_only_target_middleware_no_double_parent\n    @click.group(middleware=[group_mw])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1743: in __init__\n    super().__init__(name, **kwargs)\nE   TypeError: Command.__init__() got an unexpected keyword argument 'middleware'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_shell_completion_never_executes_normal_middleware",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0004699889996118145,
+                "start": 1796041585.7857032,
+                "stop": 1796041585.8271627,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py",
+                "trace": "/tests/test_feature_context_middleware_and_completion.py:327: in test_shell_completion_never_executes_normal_middleware\n    @click.group(middleware=[side_effect_mw])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1743: in __init__\n    super().__init__(name, **kwargs)\nE   TypeError: Command.__init__() got an unexpected keyword argument 'middleware'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_completion_filter_inheritance_ordering_and_isolation",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.000471561000267684,
+                "start": 1796041585.8273716,
+                "stop": 1796041585.8696778,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py",
+                "trace": "/tests/test_feature_context_middleware_and_completion.py:355: in test_completion_filter_inheritance_ordering_and_isolation\n    @click.group(completion_filter=root_filter)\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1743: in __init__\n    super().__init__(name, **kwargs)\nE   TypeError: Command.__init__() got an unexpected keyword argument 'completion_filter'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_completion_filter_on_command_collection_source",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00047572799940098776,
+                "start": 1796041585.8698652,
+                "stop": 1796041585.9115932,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py",
+                "trace": "/tests/test_feature_context_middleware_and_completion.py:387: in test_completion_filter_on_command_collection_source\n    @click.group(completion_filter=src_flt)\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1743: in __init__\n    super().__init__(name, **kwargs)\nE   TypeError: Command.__init__() got an unexpected keyword argument 'completion_filter'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_to_info_dict_backward_compatible",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0004981010006304132,
+                "start": 1796041585.9117873,
+                "stop": 1796041585.9238179,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py",
+                "trace": "/tests/test_feature_context_middleware_and_completion.py:407: in test_to_info_dict_backward_compatible\n    @click.command(\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'middleware'",
+                "message": "The test failed in the call phase"
+            }
+        ]
+    }
+}

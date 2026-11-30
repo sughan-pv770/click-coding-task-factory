@@ -1,0 +1,4 @@
+Skipping image OS validation for hb__e5161592da16f573cc7237277d06e895: docker inspect returned 1
+Agent 'nop' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Collecting main service artifacts
+Skipping image OS validation for hb__92c909322cf99577f8c49a57e9ee8ff9: docker inspect returned 1

@@ -1,0 +1,155 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 15,
+            "passed": 15,
+            "failed": 0,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1796042013.5397446,
+            "stop": 1796042013.644542
+        },
+        "tests": [
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_single_option_in_exclusive_group_succeeds",
+                "status": "passed",
+                "duration": 0.0010944159994323854,
+                "start": 1796042013.6238105,
+                "stop": 1796042013.625164,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_neither_option_in_optional_exclusive_group_succeeds",
+                "status": "passed",
+                "duration": 0.0007089440005074721,
+                "start": 1796042013.6253397,
+                "stop": 1796042013.6262047,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_conflicting_cli_options_raise_usage_error",
+                "status": "passed",
+                "duration": 0.0022188689990798593,
+                "start": 1796042013.6263688,
+                "stop": 1796042013.6287258,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_defaults_do_not_trigger_conflict",
+                "status": "passed",
+                "duration": 0.0013959250009065727,
+                "start": 1796042013.6288857,
+                "stop": 1796042013.630419,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_default_map_does_not_trigger_conflict",
+                "status": "passed",
+                "duration": 0.0006927000003997819,
+                "start": 1796042013.6305735,
+                "stop": 1796042013.6314049,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_envvar_and_cli_conflict_detected",
+                "status": "passed",
+                "duration": 0.0009705829997983528,
+                "start": 1796042013.6315577,
+                "stop": 1796042013.632668,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_auto_envvar_prefix_conflict_detected",
+                "status": "passed",
+                "duration": 0.0007913770004961407,
+                "start": 1796042013.6328156,
+                "stop": 1796042013.633743,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_independent_exclusive_groups_do_not_interfere",
+                "status": "passed",
+                "duration": 0.0007000309997238219,
+                "start": 1796042013.6338868,
+                "stop": 1796042013.6347141,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_require_exclusive_groups_fails_when_none_supplied",
+                "status": "passed",
+                "duration": 0.001169739000943082,
+                "start": 1796042013.634854,
+                "stop": 1796042013.6361592,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_require_exclusive_groups_satisfied_by_envvar",
+                "status": "passed",
+                "duration": 0.0006753829993613181,
+                "start": 1796042013.636305,
+                "stop": 1796042013.637113,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_multiple_and_count_options_in_exclusive_group",
+                "status": "passed",
+                "duration": 0.001589483999850927,
+                "start": 1796042013.637251,
+                "stop": 1796042013.6389875,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_boolean_flag_pair_conflict",
+                "status": "passed",
+                "duration": 0.0009591260004526703,
+                "start": 1796042013.6391394,
+                "stop": 1796042013.6402526,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_validation_errors_on_invalid_definitions",
+                "status": "passed",
+                "duration": 0.00044280900056037353,
+                "start": 1796042013.6404262,
+                "stop": 1796042013.6409938,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_help_output_and_to_info_dict",
+                "status": "passed",
+                "duration": 0.0012063429994668695,
+                "start": 1796042013.6411276,
+                "stop": 1796042013.6424685,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py"
+            },
+            {
+                "name": "test_feature_mutually_exclusive_groups.py::test_subcommand_exclusive_group_works_independently",
+                "status": "passed",
+                "duration": 0.0015776060008647619,
+                "start": 1796042013.6426172,
+                "stop": 1796042013.6443388,
+                "retries": 0,
+                "file_path": "test_feature_mutually_exclusive_groups.py"
+            }
+        ]
+    }
+}

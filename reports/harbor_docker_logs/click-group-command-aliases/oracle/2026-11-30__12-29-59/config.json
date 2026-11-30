@@ -1,0 +1,9 @@
+{
+    "job_name": "2026-11-30__12-29-59",
+    "jobs_dir": "/workspaces/click-coding-task-factory/reports/harbor_docker_logs/click-group-command-aliases/oracle",
+    "tasks": [
+        {
+            "path": "/workspaces/click-coding-task-factory/tasks/click-group-command-aliases"
+        }
+    ]
+}

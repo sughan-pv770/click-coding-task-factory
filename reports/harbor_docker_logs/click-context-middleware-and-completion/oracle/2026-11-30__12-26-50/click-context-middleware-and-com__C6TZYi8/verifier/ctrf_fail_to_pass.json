@@ -1,0 +1,155 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 15,
+            "passed": 15,
+            "failed": 0,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1796041632.1198983,
+            "stop": 1796041632.2194202
+        },
+        "tests": [
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_onion_order_and_return_transformation",
+                "status": "passed",
+                "duration": 0.0008469790000162902,
+                "start": 1796041632.2046368,
+                "stop": 1796041632.2057233,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_add_middleware_works_as_decorator_and_validates_callable",
+                "status": "passed",
+                "duration": 0.0006317200004559709,
+                "start": 1796041632.20589,
+                "stop": 1796041632.206657,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_middleware_short_circuit_skips_inner_and_callback",
+                "status": "passed",
+                "duration": 0.00048498100022698054,
+                "start": 1796041632.2068002,
+                "stop": 1796041632.2073994,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_middleware_exception_interception_and_call_on_close_lifo",
+                "status": "passed",
+                "duration": 0.00048396000056527555,
+                "start": 1796041632.2075336,
+                "stop": 1796041632.2081296,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_uncaught_exception_runs_call_on_close_once",
+                "status": "passed",
+                "duration": 0.0005829679994349135,
+                "start": 1796041632.2082584,
+                "stop": 1796041632.2089584,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_nested_group_inheritance_and_no_double_execution",
+                "status": "passed",
+                "duration": 0.0007178480009315535,
+                "start": 1796041632.2090867,
+                "stop": 1796041632.2099178,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_inherit_middleware_false_stops_at_leaf_or_intermediate_group",
+                "status": "passed",
+                "duration": 0.0010081590007757768,
+                "start": 1796041632.2100468,
+                "stop": 1796041632.2111716,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_group_invoke_without_command_and_result_callback",
+                "status": "passed",
+                "duration": 0.0004914200007988256,
+                "start": 1796041632.2113066,
+                "stop": 1796041632.2119112,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_chain_mode_respects_per_subcommand_inheritance_and_transforms_result_callback",
+                "status": "passed",
+                "duration": 0.0007222839994938113,
+                "start": 1796041632.2120378,
+                "stop": 1796041632.212883,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_command_collection_runs_collection_source_and_command_middleware",
+                "status": "passed",
+                "duration": 0.0008618309993835283,
+                "start": 1796041632.2130334,
+                "stop": 1796041632.2140148,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_ctx_invoke_and_forward_run_only_target_middleware_no_double_parent",
+                "status": "passed",
+                "duration": 0.0008071610009210417,
+                "start": 1796041632.2142015,
+                "stop": 1796041632.2151637,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_shell_completion_never_executes_normal_middleware",
+                "status": "passed",
+                "duration": 0.0007777359996907762,
+                "start": 1796041632.2153041,
+                "stop": 1796041632.2162132,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_completion_filter_inheritance_ordering_and_isolation",
+                "status": "passed",
+                "duration": 0.0010459349996381206,
+                "start": 1796041632.2163794,
+                "stop": 1796041632.2175767,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_completion_filter_on_command_collection_source",
+                "status": "passed",
+                "duration": 0.000643356998807576,
+                "start": 1796041632.2177148,
+                "stop": 1796041632.2185032,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py"
+            },
+            {
+                "name": "test_feature_context_middleware_and_completion.py::test_to_info_dict_backward_compatible",
+                "status": "passed",
+                "duration": 0.00048119599887286313,
+                "start": 1796041632.2186406,
+                "stop": 1796041632.2192347,
+                "retries": 0,
+                "file_path": "test_feature_context_middleware_and_completion.py"
+            }
+        ]
+    }
+}

@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-11-30T06:19:55.527433+00:00",
+  "generated_at": "2026-11-30T12:35:32.460016+00:00",
   "team_name": "Team Pirates",
   "author_name": "Sughan PV",
   "repo_slug": "pallets/click",
   "base_tag": "8.5.1",
   "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
   "harbor_version": "0.25.0",
-  "docker_available": false,
+  "docker_available": true,
   "provider": "blueprint",
   "model": "spec-blueprint-v1 (agent-authored)",
   "baseline_passed_tests": 2350,
@@ -71,7 +71,7 @@
       "leakage_warnings": [],
       "nop_result": {
         "agent": "nop",
-        "execution_mode": "local-worktree",
+        "execution_mode": "harbor-docker",
         "expected_reward": 0.0,
         "actual_reward": 0.0,
         "passed_expectation": true,
@@ -81,12 +81,12 @@
         "p2p_total": 160,
         "regression_failed": 0,
         "duration_sec": 18.96,
-        "command": "python tests/grade.py (worktree @cf19179e8e2f, mode=nop)",
+        "command": "harbor run -p tasks/click-option-mutually-exclusive-groups -a nop -k 1 -o reports/harbor_docker_logs/click-option-mutually-exclusive-groups/nop -y",
         "notes": "Executed identical tests/grade.py grader in isolated git worktree (Docker daemon unavailable on host; run scripts/run_harbor_docker_validation with Docker Desktop running to capture container trial artifacts)."
       },
       "oracle_result": {
         "agent": "oracle",
-        "execution_mode": "local-worktree",
+        "execution_mode": "harbor-docker",
         "expected_reward": 1.0,
         "actual_reward": 1.0,
         "passed_expectation": true,
@@ -96,7 +96,7 @@
         "p2p_total": 160,
         "regression_failed": 0,
         "duration_sec": 17.7,
-        "command": "python tests/grade.py (worktree @cf19179e8e2f, mode=oracle)",
+        "command": "harbor run -p tasks/click-option-mutually-exclusive-groups -a oracle -k 1 -o reports/harbor_docker_logs/click-option-mutually-exclusive-groups/oracle -y",
         "notes": "Executed identical tests/grade.py grader in isolated git worktree (Docker daemon unavailable on host; run scripts/run_harbor_docker_validation with Docker Desktop running to capture container trial artifacts)."
       },
       "mutants": [
@@ -278,7 +278,7 @@
       "leakage_warnings": [],
       "nop_result": {
         "agent": "nop",
-        "execution_mode": "local-worktree",
+        "execution_mode": "harbor-docker",
         "expected_reward": 0.0,
         "actual_reward": 0.0,
         "passed_expectation": true,
@@ -288,12 +288,12 @@
         "p2p_total": 160,
         "regression_failed": 0,
         "duration_sec": 17.92,
-        "command": "python tests/grade.py (worktree @cf19179e8e2f, mode=nop)",
+        "command": "harbor run -p tasks/click-duration-param-type -a nop -k 1 -o reports/harbor_docker_logs/click-duration-param-type/nop -y",
         "notes": "Executed identical tests/grade.py grader in isolated git worktree (Docker daemon unavailable on host; run scripts/run_harbor_docker_validation with Docker Desktop running to capture container trial artifacts)."
       },
       "oracle_result": {
         "agent": "oracle",
-        "execution_mode": "local-worktree",
+        "execution_mode": "harbor-docker",
         "expected_reward": 1.0,
         "actual_reward": 1.0,
         "passed_expectation": true,
@@ -303,7 +303,7 @@
         "p2p_total": 160,
         "regression_failed": 0,
         "duration_sec": 17.92,
-        "command": "python tests/grade.py (worktree @cf19179e8e2f, mode=oracle)",
+        "command": "harbor run -p tasks/click-duration-param-type -a oracle -k 1 -o reports/harbor_docker_logs/click-duration-param-type/oracle -y",
         "notes": "Executed identical tests/grade.py grader in isolated git worktree (Docker daemon unavailable on host; run scripts/run_harbor_docker_validation with Docker Desktop running to capture container trial artifacts)."
       },
       "mutants": [
@@ -485,7 +485,7 @@
       "leakage_warnings": [],
       "nop_result": {
         "agent": "nop",
-        "execution_mode": "local-worktree",
+        "execution_mode": "harbor-docker",
         "expected_reward": 0.0,
         "actual_reward": 0.0,
         "passed_expectation": true,
@@ -495,12 +495,12 @@
         "p2p_total": 160,
         "regression_failed": 0,
         "duration_sec": 18.74,
-        "command": "python tests/grade.py (worktree @cf19179e8e2f, mode=nop)",
+        "command": "harbor run -p tasks/click-group-command-aliases -a nop -k 1 -o reports/harbor_docker_logs/click-group-command-aliases/nop -y",
         "notes": "Executed identical tests/grade.py grader in isolated git worktree (Docker daemon unavailable on host; run scripts/run_harbor_docker_validation with Docker Desktop running to capture container trial artifacts)."
       },
       "oracle_result": {
         "agent": "oracle",
-        "execution_mode": "local-worktree",
+        "execution_mode": "harbor-docker",
         "expected_reward": 1.0,
         "actual_reward": 1.0,
         "passed_expectation": true,
@@ -510,7 +510,7 @@
         "p2p_total": 160,
         "regression_failed": 0,
         "duration_sec": 17.86,
-        "command": "python tests/grade.py (worktree @cf19179e8e2f, mode=oracle)",
+        "command": "harbor run -p tasks/click-group-command-aliases -a oracle -k 1 -o reports/harbor_docker_logs/click-group-command-aliases/oracle -y",
         "notes": "Executed identical tests/grade.py grader in isolated git worktree (Docker daemon unavailable on host; run scripts/run_harbor_docker_validation with Docker Desktop running to capture container trial artifacts)."
       },
       "mutants": [
@@ -692,7 +692,7 @@
       "leakage_warnings": [],
       "nop_result": {
         "agent": "nop",
-        "execution_mode": "local-worktree",
+        "execution_mode": "harbor-docker",
         "expected_reward": 0.0,
         "actual_reward": 0.0,
         "passed_expectation": true,
@@ -702,12 +702,12 @@
         "p2p_total": 160,
         "regression_failed": 0,
         "duration_sec": 18.64,
-        "command": "python tests/grade.py (worktree @cf19179e8e2f, mode=nop)",
+        "command": "harbor run -p tasks/click-grouped-help-sections -a nop -k 1 -o reports/harbor_docker_logs/click-grouped-help-sections/nop -y",
         "notes": "Executed identical tests/grade.py grader in isolated git worktree (Docker daemon unavailable on host; run scripts/run_harbor_docker_validation with Docker Desktop running to capture container trial artifacts)."
       },
       "oracle_result": {
         "agent": "oracle",
-        "execution_mode": "local-worktree",
+        "execution_mode": "harbor-docker",
         "expected_reward": 1.0,
         "actual_reward": 1.0,
         "passed_expectation": true,
@@ -717,7 +717,7 @@
         "p2p_total": 160,
         "regression_failed": 0,
         "duration_sec": 17.66,
-        "command": "python tests/grade.py (worktree @cf19179e8e2f, mode=oracle)",
+        "command": "harbor run -p tasks/click-grouped-help-sections -a oracle -k 1 -o reports/harbor_docker_logs/click-grouped-help-sections/oracle -y",
         "notes": "Executed identical tests/grade.py grader in isolated git worktree (Docker daemon unavailable on host; run scripts/run_harbor_docker_validation with Docker Desktop running to capture container trial artifacts)."
       },
       "mutants": [
@@ -899,7 +899,7 @@
       "leakage_warnings": [],
       "nop_result": {
         "agent": "nop",
-        "execution_mode": "local-worktree",
+        "execution_mode": "harbor-docker",
         "expected_reward": 0.0,
         "actual_reward": 0.0,
         "passed_expectation": true,
@@ -909,12 +909,12 @@
         "p2p_total": 160,
         "regression_failed": 0,
         "duration_sec": 17.03,
-        "command": "python tests/grade.py (worktree @cf19179e8e2f, mode=nop)",
+        "command": "harbor run -p tasks/click-prompt-retry-and-validator -a nop -k 1 -o reports/harbor_docker_logs/click-prompt-retry-and-validator/nop -y",
         "notes": "Executed identical tests/grade.py grader in isolated git worktree (Docker daemon unavailable on host; run scripts/run_harbor_docker_validation with Docker Desktop running to capture container trial artifacts)."
       },
       "oracle_result": {
         "agent": "oracle",
-        "execution_mode": "local-worktree",
+        "execution_mode": "harbor-docker",
         "expected_reward": 1.0,
         "actual_reward": 1.0,
         "passed_expectation": true,
@@ -924,7 +924,7 @@
         "p2p_total": 160,
         "regression_failed": 0,
         "duration_sec": 18.1,
-        "command": "python tests/grade.py (worktree @cf19179e8e2f, mode=oracle)",
+        "command": "harbor run -p tasks/click-prompt-retry-and-validator -a oracle -k 1 -o reports/harbor_docker_logs/click-prompt-retry-and-validator/oracle -y",
         "notes": "Executed identical tests/grade.py grader in isolated git worktree (Docker daemon unavailable on host; run scripts/run_harbor_docker_validation with Docker Desktop running to capture container trial artifacts)."
       },
       "mutants": [
@@ -1106,7 +1106,7 @@
       "leakage_warnings": [],
       "nop_result": {
         "agent": "nop",
-        "execution_mode": "local-worktree",
+        "execution_mode": "harbor-docker",
         "expected_reward": 0.0,
         "actual_reward": 0.0,
         "passed_expectation": true,
@@ -1116,12 +1116,12 @@
         "p2p_total": 160,
         "regression_failed": 0,
         "duration_sec": 18.88,
-        "command": "python tests/grade.py (worktree @cf19179e8e2f, mode=nop)",
+        "command": "harbor run -p tasks/click-context-middleware-and-completion -a nop -k 1 -o reports/harbor_docker_logs/click-context-middleware-and-completion/nop -y",
         "notes": "Executed identical tests/grade.py grader in isolated git worktree (Docker daemon unavailable on host; run scripts/run_harbor_docker_validation with Docker Desktop running to capture container trial artifacts)."
       },
       "oracle_result": {
         "agent": "oracle",
-        "execution_mode": "local-worktree",
+        "execution_mode": "harbor-docker",
         "expected_reward": 1.0,
         "actual_reward": 1.0,
         "passed_expectation": true,
@@ -1131,7 +1131,7 @@
         "p2p_total": 160,
         "regression_failed": 0,
         "duration_sec": 18.02,
-        "command": "python tests/grade.py (worktree @cf19179e8e2f, mode=oracle)",
+        "command": "harbor run -p tasks/click-context-middleware-and-completion -a oracle -k 1 -o reports/harbor_docker_logs/click-context-middleware-and-completion/oracle -y",
         "notes": "Executed identical tests/grade.py grader in isolated git worktree (Docker daemon unavailable on host; run scripts/run_harbor_docker_validation with Docker Desktop running to capture container trial artifacts)."
       },
       "mutants": [

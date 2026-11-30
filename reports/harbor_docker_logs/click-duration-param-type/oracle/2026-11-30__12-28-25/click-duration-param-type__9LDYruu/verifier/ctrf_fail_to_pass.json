@@ -1,0 +1,134 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 12,
+            "passed": 12,
+            "failed": 0,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1796041726.7321348,
+            "stop": 1796041726.834595
+        },
+        "tests": [
+            {
+                "name": "test_feature_duration_param_type.py::test_duration_exports_and_singleton",
+                "status": "passed",
+                "duration": 0.0004960870001013973,
+                "start": 1796041726.8104901,
+                "stop": 1796041726.811212,
+                "retries": 0,
+                "file_path": "test_feature_duration_param_type.py"
+            },
+            {
+                "name": "test_feature_duration_param_type.py::test_duration_parses_valid_expressions",
+                "status": "passed",
+                "duration": 0.00046971799929451663,
+                "start": 1796041726.8113942,
+                "stop": 1796041726.8119931,
+                "retries": 11,
+                "file_path": "test_feature_duration_param_type.py",
+                "tags": [
+                    "parametrize::('raw', 'expected')::[('500ms', datetime.timedelta(microseconds=500000)), ('30s', datetime.timedelta(seconds=30)), ('5m', datetime.timedelta(seconds=300)), ('2h', datetime.timedelta(seconds=7200)), ('3d', datetime.timedelta(days=3)), ('1w', datetime.timedelta(days=7)), ('1h30m15s', datetime.timedelta(seconds=5415)), ('2d 4h 30m 250ms', datetime.timedelta(days=2, seconds=16200, microseconds=250000)), ('1.5h', datetime.timedelta(seconds=5400)), ('1H30M', datetime.timedelta(seconds=5400)), ('+45s', datetime.timedelta(seconds=45)), ('0s', datetime.timedelta(0))]"
+                ]
+            },
+            {
+                "name": "test_feature_duration_param_type.py::test_duration_rejects_invalid_strings",
+                "status": "passed",
+                "duration": 0.0004691780004577595,
+                "start": 1796041726.8190546,
+                "stop": 1796041726.8196323,
+                "retries": 10,
+                "file_path": "test_feature_duration_param_type.py",
+                "tags": [
+                    "parametrize::bad::['', '   ', '30', '10x', '1h2h', '5m 10M', '1h foo', 'abc', '-', '+', 'ms']"
+                ]
+            },
+            {
+                "name": "test_feature_duration_param_type.py::test_duration_rejects_non_string_non_timedelta",
+                "status": "passed",
+                "duration": 0.0003701190007632249,
+                "start": 1796041726.826146,
+                "stop": 1796041726.826617,
+                "retries": 0,
+                "file_path": "test_feature_duration_param_type.py"
+            },
+            {
+                "name": "test_feature_duration_param_type.py::test_duration_default_unit_parses_bare_numbers",
+                "status": "passed",
+                "duration": 0.00033124300080089597,
+                "start": 1796041726.8267343,
+                "stop": 1796041726.827165,
+                "retries": 0,
+                "file_path": "test_feature_duration_param_type.py"
+            },
+            {
+                "name": "test_feature_duration_param_type.py::test_duration_negative_handling",
+                "status": "passed",
+                "duration": 0.0004388529996504076,
+                "start": 1796041726.8272805,
+                "stop": 1796041726.8278246,
+                "retries": 0,
+                "file_path": "test_feature_duration_param_type.py"
+            },
+            {
+                "name": "test_feature_duration_param_type.py::test_duration_min_max_bounds_without_clamp",
+                "status": "passed",
+                "duration": 0.000473314000373648,
+                "start": 1796041726.8279417,
+                "stop": 1796041726.828518,
+                "retries": 0,
+                "file_path": "test_feature_duration_param_type.py"
+            },
+            {
+                "name": "test_feature_duration_param_type.py::test_duration_min_max_with_clamping",
+                "status": "passed",
+                "duration": 0.00037347499892348424,
+                "start": 1796041726.8286335,
+                "stop": 1796041726.8291054,
+                "retries": 0,
+                "file_path": "test_feature_duration_param_type.py"
+            },
+            {
+                "name": "test_feature_duration_param_type.py::test_duration_constructor_validation",
+                "status": "passed",
+                "duration": 0.0003494100001262268,
+                "start": 1796041726.829224,
+                "stop": 1796041726.8296921,
+                "retries": 0,
+                "file_path": "test_feature_duration_param_type.py"
+            },
+            {
+                "name": "test_feature_duration_param_type.py::test_duration_timedelta_passthrough_respects_bounds",
+                "status": "passed",
+                "duration": 0.0003600570007620263,
+                "start": 1796041726.829806,
+                "stop": 1796041726.8302658,
+                "retries": 0,
+                "file_path": "test_feature_duration_param_type.py"
+            },
+            {
+                "name": "test_feature_duration_param_type.py::test_duration_in_cli_command_and_help",
+                "status": "passed",
+                "duration": 0.003221779999876162,
+                "start": 1796041726.830397,
+                "stop": 1796041726.833753,
+                "retries": 0,
+                "file_path": "test_feature_duration_param_type.py"
+            },
+            {
+                "name": "test_feature_duration_param_type.py::test_duration_to_info_dict",
+                "status": "passed",
+                "duration": 0.0004126230005567777,
+                "start": 1796041726.8339093,
+                "stop": 1796041726.8344448,
+                "retries": 0,
+                "file_path": "test_feature_duration_param_type.py"
+            }
+        ]
+    }
+}
