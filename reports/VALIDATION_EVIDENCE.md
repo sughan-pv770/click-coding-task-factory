@@ -16,7 +16,7 @@
 | Harbor Static Linter (`harbor lint --select ALL`) | **6/6 PASS** | Zero findings across all 17 Harbor v0.25 rules (`separate` verifier, non-root `agent`, SHA-256 pinned image, pinned deps) |
 | Baseline (`nop`) Check (Expected Reward = `0.0`) | **6/6 PASS** | 0/101 `fail_to_pass` tests pass on baseline; 0 failures across `2350` upstream tests (`harbor-docker`) |
 | Oracle (`oracle`) Check (Expected Reward = `1.0`) | **6/6 PASS** | 101/101 `fail_to_pass` tests pass + 0 failures across `2350` upstream tests (`harbor-docker`) |
-| 6-Operator AST Mutation Testing (`>= 80%` gate) | **63/66 KILLED (95.5%)** | 3 surviving mutant(s) reported transparently below; 6/6 regression mutants forced `reward = 0.0` |
+| 6-Operator AST Mutation Testing (`>= 80%` gate) | **65/66 KILLED (98.5%)** | 1 surviving mutant(s) reported transparently below; 6/6 regression mutants forced `reward = 0.0` |
 | 6-Axis Variation Diversity Audit | **PASS** | 6/6 distinct axes, max pairwise 3-gram Jaccard = `0.0389` |
 | Closed-Loop Self-Repair Verification | **2/2 PASS** | `tests/test_synthesizer_self_repair.py` proves `synthesize_task()` catches both broken implementations and vacuous `nop` tests in isolated worktrees and repairs from real pytest tracebacks |
 | Blind 2-Model `pass@k` Eval (36 runs, `k=3`) | **`gemini-3.5-flash-lite`: pass@1 38.9% / pass@3 66.7% vs. `gemini-4-hydrogen-tiered-xhigh`: pass@1 100.0% / pass@3 100.0%** | Local worktree `src/` diffs graded by `tests/grade.py`; reproducible via `python scripts/reproduce_blind_agent_eval.py` |
@@ -29,10 +29,10 @@
 |---|---|---|---|---|---|---|---|---|
 | 1 | `click-option-mutually-exclusive-groups` | `cross-parameter-validation` | PASS (0 findings) | `0.0` (0/15 F2P, 0 reg fail) | `1.0` (15/15 F2P, 0 reg fail) | 15 | `160` P2P / `2350` full | **100.0%** (11/11) |
 | 2 | `click-duration-param-type` | `custom-param-type-grammar` | PASS (0 findings) | `0.0` (0/33 F2P, 0 reg fail) | `1.0` (33/33 F2P, 0 reg fail) | 33 | `160` P2P / `2350` full | **100.0%** (11/11) |
-| 3 | `click-group-command-aliases` | `command-routing-and-completion` | PASS (0 findings) | `0.0` (0/14 F2P, 0 reg fail) | `1.0` (14/14 F2P, 0 reg fail) | 14 | `160` P2P / `2350` full | **90.9%** (10/11) |
+| 3 | `click-group-command-aliases` | `command-routing-and-completion` | PASS (0 findings) | `0.0` (0/14 F2P, 0 reg fail) | `1.0` (14/14 F2P, 0 reg fail) | 14 | `160` P2P / `2350` full | **100.0%** (11/11) |
 | 4 | `click-grouped-help-sections` | `help-layout-and-formatting` | PASS (0 findings) | `0.0` (0/12 F2P, 0 reg fail) | `1.0` (12/12 F2P, 0 reg fail) | 12 | `160` P2P / `2350` full | **100.0%** (11/11) |
 | 5 | `click-prompt-retry-and-validator` | `interactive-termui-lifecycle` | PASS (0 findings) | `0.0` (0/12 F2P, 0 reg fail) | `1.0` (12/12 F2P, 0 reg fail) | 12 | `160` P2P / `2350` full | **100.0%** (11/11) |
-| 6 | `click-context-middleware-and-completion` | `context-lifecycle-and-shell-completion` | PASS (0 findings) | `0.0` (0/15 F2P, 0 reg fail) | `1.0` (15/15 F2P, 0 reg fail) | 15 | `160` P2P / `2350` full | **81.8%** (9/11) |
+| 6 | `click-context-middleware-and-completion` | `context-lifecycle-and-shell-completion` | PASS (0 findings) | `0.0` (0/15 F2P, 0 reg fail) | `1.0` (15/15 F2P, 0 reg fail) | 15 | `160` P2P / `2350` full | **90.9%** (10/11) |
 
 ## Blind 2-Model `pass@1` & `pass@3` Evaluation (36 Trajectories, `k=3`)
 
@@ -49,12 +49,12 @@ To verify both hidden-test fairness and statistical capability separation (beyon
 
 - **Overall Unbiased `pass@k` Separation:** `nop` **0.0%** → `gemini-3.5-flash-lite` **`pass@1 = 38.9%` (7/18), `pass@3 = 66.7%`** → `gemini-4-hydrogen-tiered-xhigh` **`pass@1 = 100.0%` (18/18), `pass@3 = 100.0%`**.
 - **Empty-Patch vs. Substantive Code Failure Breakdown (`gemini-3.5-flash-lite`):** Of 11 failures, **9 were 0-byte empty patches** (hallucinated completion without invoking `edit_file` — reflecting weak small-model/harness tool use rather than task impossibility) and **2 were substantive code/regression failures** (both on `click-group-command-aliases`: Try 1 broke `tests/test_shell_completion.py::test_chained`; Try 2 crashed `Group.__init__` with `AttributeError`). Solve rate on **non-empty attempted patches only** was **7/9 (77.8%)**.
-- **Single-Vendor Disclosure:** Both blind tiers above are Gemini-family models evaluated in the Antigravity harness; run `python scripts/run_non_gemini_blind_eval.py` (after `claude /login`) to add cross-vendor Claude Code CLI results.
-- **Frontier Ceiling Rationale:** All 6 tasks are intentionally scoped as realistic, self-contained single-PR features (63–197 LOC) with unambiguous instruction.md contracts. With interactive file inspection and iterative pytest execution, frontier reasoning models achieve 100% pass@1 (confirming zero hidden-test traps), while lightweight production models (gemini-3.5-flash-lite) drop sharply to 38.9% pass@1 / 66.7% pass@3 (0/3 on multi-subsystem Tasks 3 and 6), demonstrating strong capability separation.
+- **Single-Vendor Disclosure:** Both blind tiers above are Gemini-family models evaluated in the Antigravity harness (cross-vendor evaluation is not yet included; `scripts/run_non_gemini_blind_eval.py` is bundled for Claude Code CLI).
+- **Frontier Ceiling Rationale:** All 6 tasks are scoped as self-contained single-PR features (63–197 LOC) with unambiguous instruction.md contracts. Frontier (gemini-4-hydrogen-tiered-xhigh) passes 18/18 (100% ceiling across all 6 tasks, including Task 6, so upper-end hardness is not yet demonstrated). Lightweight (gemini-3.5-flash-lite) submitted 9/18 (50%) 0-byte empty patches (harness/tool-use failure) and solved 7/9 (77.8%) of its non-empty attempts, with 2 substantive code/regression failures on click-group-command-aliases.
 
 ## Automated 6-Operator AST Mutation Testing Matrix
 
-Each task was evaluated against up to 10 automatically synthesized AST mutants across 5 feature operators (`compare-op-flip`, `validation-removal`, `condition-flip`, `boolean-const-flip`, `return-perturbation`) restricted to patch-added lines, plus 1 baseline `regression-injection` mutant in untouched `click.utils.format_filename()`. Overall kill rate: **63/66 (95.5%)**.
+Each task was evaluated against up to 10 automatically synthesized AST mutants across 5 feature operators (`compare-op-flip`, `validation-removal`, `condition-flip`, `boolean-const-flip`, `return-perturbation`) restricted to patch-added lines, plus 1 baseline `regression-injection` mutant in untouched `click.utils.format_filename()`. Overall kill rate: **65/66 (98.5%)**.
 
 | Task | Mutant ID | Operator | Location | Description | Reward | Killed? |
 |---|---|---|---|---|---|---|
@@ -85,7 +85,7 @@ Each task was evaluated against up to 10 automatically synthesized AST mutants a
 | `click-group-command-aliases` | `M3-condition-flip` | `condition-flip` | `src/click/core.py:83` | Inverted branch condition `if incomplete and hasattr(multi, '_alias_map')` at src/click/core.py:83 | `0.928571` | YES |
 | `click-group-command-aliases` | `M4-return-perturbation` | `return-perturbation` | `src/click/core.py:1111` | Replaced `return info` with `return None` at src/click/core.py:1111 | `0.0` | YES |
 | `click-group-command-aliases` | `M5-compare-op-flip` | `compare-op-flip` | `src/click/core.py:87` | Flipped comparison `command is not None` (IsNot->Is) at src/click/core.py:87 | `0.928571` | YES |
-| `click-group-command-aliases` | `M6-validation-removal` | `validation-removal` | `src/click/core.py:1842` | Removed `raise` validation guard at src/click/core.py:1842 | `1.0` | **NO (SURVIVED)** |
+| `click-group-command-aliases` | `M6-validation-removal` | `validation-removal` | `src/click/core.py:1842` | Removed `raise` validation guard at src/click/core.py:1842 | `0.928571` | YES |
 | `click-group-command-aliases` | `M7-condition-flip` | `condition-flip` | `src/click/core.py:85` | Inverted branch condition `if alias not in yielded and alias.startswith(in` at src/click/core.py:85 | `0.928571` | YES |
 | `click-group-command-aliases` | `M8-return-perturbation` | `return-perturbation` | `src/click/core.py:2045` | Replaced `return cmd` with `return None` at src/click/core.py:2045 | `0.0` | YES |
 | `click-group-command-aliases` | `M9-compare-op-flip` | `compare-op-flip` | `src/click/core.py:1095` | Flipped comparison `alias not in deduped_aliases` (NotIn->In) at src/click/core.py:1095 | `0.071429` | YES |
@@ -122,16 +122,14 @@ Each task was evaluated against up to 10 automatically synthesized AST mutants a
 | `click-context-middleware-and-completion` | `M7-validation-removal` | `validation-removal` | `src/click/core.py:1105` | Removed `raise` validation guard at src/click/core.py:1105 | `0.933333` | YES |
 | `click-context-middleware-and-completion` | `M8-condition-flip` | `condition-flip` | `src/click/core.py:1100` | Inverted branch condition `if not callable(fn)` at src/click/core.py:1100 | `0.133333` | YES |
 | `click-context-middleware-and-completion` | `M9-boolean-const-flip` | `boolean-const-flip` | `src/click/core.py:1203` | Flipped boolean literal `True` -> `False` at src/click/core.py:1203 | `1.0` | **NO (SURVIVED)** |
-| `click-context-middleware-and-completion` | `M10-return-perturbation` | `return-perturbation` | `src/click/core.py:1123` | Replaced `return fn` with `return None` at src/click/core.py:1123 | `1.0` | **NO (SURVIVED)** |
+| `click-context-middleware-and-completion` | `M10-return-perturbation` | `return-perturbation` | `src/click/core.py:1123` | Replaced `return fn` with `return None` at src/click/core.py:1123 | `0.933333` | YES |
 | `click-context-middleware-and-completion` | `M11-regression-injection` | `regression-injection` | `src/click/utils.py:430` | Injected baseline regression into untouched click.utils.format_filename() | `0.0` | YES |
 
 ### Forensic Surviving-Mutant Audit (Equivalent vs. Real Test Gap)
 
-3 of 66 generated mutants survived (`reward == 1.0`). Each survivor is classified individually below:
+1 of 66 generated mutants survived (`reward == 1.0`). Each survivor is classified individually below:
 
-- **`click-group-command-aliases` / `M6-validation-removal`** [`real-test-gap`] (`validation-removal` at `src/click/core.py:1842`): Removed `raise` validation guard at src/click/core.py:1842 — Real minor test gap: Command.__init__ already rejects empty/whitespace aliases (M2 killed), but test_feature_group_command_aliases.py did not explicitly test passing an empty/whitespace alias exclusively via Group.add_command(cmd, aliases=['   ']).
-- **`click-context-middleware-and-completion` / `M9-boolean-const-flip`** [`refactored-upstream-code`] (`boolean-const-flip` at `src/click/core.py:1203`): Flipped boolean literal `True` -> `False` at src/click/core.py:1203 — Not new feature behavior: line was refactored verbatim from upstream Command.invoke into Command._invoke_callback; Click's default CliRunner combines stderr into output, so flipping err=True->False did not fail existing deprecation tests.
-- **`click-context-middleware-and-completion` / `M10-return-perturbation`** [`real-test-gap`] (`return-perturbation` at `src/click/core.py:1123`): Replaced `return fn` with `return None` at src/click/core.py:1123 — Real minor test gap: test_add_middleware_works_as_decorator_and_validates_callable used @cmd.add_middleware as a decorator without invoking the returned function reference or asserting `cmd.add_middleware(fn) is fn`.
+- **`click-context-middleware-and-completion` / `M9-boolean-const-flip`** [`refactored-upstream-code`] (`boolean-const-flip` at `src/click/core.py:1203`): Flipped boolean literal `True` -> `False` at src/click/core.py:1203 — Not new feature behavior: line was refactored verbatim from upstream Command.invoke into Command._invoke_callback; Click default CliRunner combines stderr into output, so flipping err=True->False does not alter existing deprecation tests.
 
 ## Pipeline Execution Telemetry, Docker Reproduction & Failure Cases
 

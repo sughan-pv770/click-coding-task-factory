@@ -42,6 +42,14 @@ def test_add_middleware_works_as_decorator_and_validates_callable():
         calls.append(ctx.command.name)
         return call_next() * 2
 
+    assert callable(double)
+    assert double.__name__ == "double"
+
+    def passthrough(ctx, call_next):
+        return call_next()
+
+    assert cmd.add_middleware(passthrough) is passthrough
+
     assert cmd.main([], standalone_mode=False) == 20
     assert calls == ["cmd"]
 

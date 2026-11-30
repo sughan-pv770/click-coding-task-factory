@@ -412,8 +412,8 @@ def build_official_deck(
         rv.font.color.rgb = INNO_BLUE if idx_m == 2 else (INNO_DARK if idx_m < 2 else INNO_MUTED)
 
     cover_kpis = [
-        ("0 / 17", f"Harbor Lint Findings ({lint_ok}/{n_tasks} Tasks)", EMERALD, EMERALD_BG),
-        (f"{fl_p1:.1f}% vs {pr_p1:.0f}%", f"Blind pass@1 ({n_blind} Runs, k=3)", INNO_ORANGE, ORANGE_TINT),
+        ("12 / 12 PASS" if docker_verified else "0 / 17", "Docker Harbor nop=0 / ora=1 (0/17 Lint)" if docker_verified else f"Harbor Lint Findings ({lint_ok}/{n_tasks} Tasks)", EMERALD, EMERALD_BG),
+        ("18/18 vs 7/9", "Blind Eval (Frontier vs Lite Non-Empty)", INNO_ORANGE, ORANGE_TINT),
         (f"{killed_mutants}/{total_mutants} ({kill_pct}%)", "6-Op AST Mutants Killed", INNO_BLUE, BLUE_TINT),
     ]
     for ki, (kval, klbl, kcol, kbg) in enumerate(cover_kpis):
@@ -661,12 +661,14 @@ def build_official_deck(
     emp_cnt = fb.get("empty_patch_failures", 9)
     code_cnt = fb.get("substantive_code_or_regression_failures", 2)
 
+    att_non_empty = fb.get("attempted_non_empty_runs", 9)
+    passed_lite = fb.get("passed_runs", 7)
     _add_slide_header(
         s5,
         f"Blind 2-Model pass@k Eval ({n_blind} Runs, k=3)",
         "Separate pass@1 & pass@3 columns with transparent empty-patch vs. code-failure split.",
-        kpi_value=f"{fl_p1:.1f}% vs {pr_p1:.0f}%",
-        kpi_label=f"pass@1 ({att_pct:.1f}% Non-Empty)",
+        kpi_value=f"{passed_lite}/{att_non_empty} vs 18/18",
+        kpi_label=f"Solved on Non-Empty ({att_pct:.1f}% vs 100%)",
         kpi_color=INNO_ORANGE,
         kpi_bg=ORANGE_TINT,
     )
@@ -685,7 +687,7 @@ def build_official_deck(
         "click-group-command-aliases": "2 real code fails (test_chained + AttrErr) + 1 empty",
         "click-grouped-help-sections": "2 empty 0B patches; 1/1 non-empty solved",
         "click-prompt-retry-and-validator": "3/3 solved (0 failures)",
-        "click-context-middleware-and-completion": "3 empty 0B patches (multi-file overwhelm)",
+        "click-context-middleware-and-completion": "3 empty 0B patches (0 non-empty attempts)",
     }
 
     for ri, pt in enumerate(per_task_pk, 1):
@@ -709,12 +711,12 @@ def build_official_deck(
     _style_cell(bt.cell(tr_idx, 2), f"{fl_p1:.1f}%", size=8.7, bold=True, color=INNO_ORANGE, bg=BLUE_TINT, align=PP_ALIGN.CENTER)
     _style_cell(bt.cell(tr_idx, 3), f"{fl_p3:.1f}%", size=8.7, bold=True, color=INNO_ORANGE, bg=BLUE_TINT, align=PP_ALIGN.CENTER)
     _style_cell(bt.cell(tr_idx, 4), f"{pr_p1:.1f}%", size=8.7, bold=True, color=EMERALD, bg=BLUE_TINT, align=PP_ALIGN.CENTER)
-    _style_cell(bt.cell(tr_idx, 5), f"{emp_cnt} empty-patch vs {code_cnt} code fails ({att_pct:.1f}% non-empty)", size=8.3, bold=True, color=INNO_DARK_BLUE, bg=BLUE_TINT)
+    _style_cell(bt.cell(tr_idx, 5), f"{emp_cnt}/18 empty (0B); {passed_lite}/{att_non_empty} ({att_pct:.1f}%) non-empty solved", size=8.1, bold=True, color=INNO_DARK_BLUE, bg=BLUE_TINT)
 
     _add_banner(
         s5, 0.38, 4.48, 9.24, 0.78,
-        "Honest Caveats: Pro hits 100% ceiling across all 6 tasks; both tiers are Gemini-family (`gemini-3.5-flash-lite` vs `gemini-4-hydrogen-tiered-xhigh`). Run `scripts/run_non_gemini_blind_eval.py` for Claude CLI, or reproduce all 36 archived patches via `python scripts/reproduce_blind_agent_eval.py`.",
-        bg=EMERALD_BG, text_color=INNO_DARK, border=EMERALD, size=9.0,
+        "Honest Caveats: Frontier hits 100% ceiling (6/6, incl. Task 6 — upper-end hardness unverified); 9/18 Lite runs were 0B empty harness failures; both tiers are Gemini-family (cross-vendor eval pending). All 36 patches reproduce via `python scripts/reproduce_blind_agent_eval.py`.",
+        bg=EMERALD_BG, text_color=INNO_DARK, border=EMERALD, size=8.9,
     )
 
     # =========================================================================
@@ -781,14 +783,26 @@ def build_official_deck(
         ]
         d_acc, d_bg = AMBER, AMBER_BG
 
+    surv_meta = mutation_data.get("survivor_summary") or {}
+    real_gaps = int(surv_meta.get("real_test_gaps", 0))
+    if real_gaps == 0 and surv_cnt == 1:
+        surv_card_title = "Forensic Survivor Audit (0 Test Gaps, 1 Upstream Line)"
+        surv_bullets = [
+            f"Closed both prior test gaps (`add_command` empty alias + `add_middleware` return) → `{killed_mutants}/{total_mutants} ({kill_pct}%)` killed.",
+            "Sole survivor: `echo(..., err=True)` refactored verbatim from upstream `Command.invoke` (T6 `M9`); 6/6 reg mutants → `0.0`.",
+        ]
+    else:
+        surv_card_title = f"Forensic Survivor Audit ({real_gaps} Test Gaps + {max(0, surv_cnt - real_gaps)} Upstream)"
+        surv_bullets = [
+            f"{real_gaps} real test gap(s) & {max(0, surv_cnt - real_gaps)} refactored upstream line(s) documented in `reports/mutation_report.json`.",
+            f"All 6/6 regression-injection mutants forced `reward = 0.0`.",
+        ]
+
     _add_card(
         s6, 0.38, 4.18, 4.64, 1.12,
-        "Forensic Survivor Audit (2 Test Gaps + 1 Upstream Line)",
-        [
-            "2 real minor test gaps: `add_command(..., aliases=[' '])` guard (T3 `M6`) & `add_middleware()` return value (T6 `M10`).",
-            "1 refactored upstream line: `echo(..., err=True)` moved from `Command.invoke` (T6 `M9`); 6/6 reg mutants → `0.0`.",
-        ],
-        accent=INNO_BLUE, bg=BLUE_TINT, title_size=10.0, body_size=8.7,
+        surv_card_title,
+        surv_bullets,
+        accent=INNO_BLUE, bg=BLUE_TINT, title_size=9.8, body_size=8.6,
     )
     _add_card(
         s6, 5.18, 4.18, 4.44, 1.12,
@@ -819,8 +833,8 @@ def build_official_deck(
             "Harbor & Repo: `harbor==0.25.0`, `pallets/click==8.5.1` (`cf19179e`).",
             "Runtime: Host `Python 3.14.2`, Container `python:3.12-slim` (SHA-256), `pytest==8.4.1`, `pytest-json-ctrf==0.3.5`.",
             "Core Libs: `litellm==1.111.1`, `pydantic==2.14.4`, `typer==0.29.3`, `rich==15.0.0`, `python-pptx==1.0.2`.",
-            "Blind Eval Models (Executed): `gemini-3.5-flash-lite` vs `gemini-4-hydrogen-tiered-xhigh`.",
-            "Live Providers (Configured): `claude` CLI `2.1.268`, LiteLLM (`claude-sonnet-4-6`, `gpt-5.2`), & offline `blueprint`.",
+            "Blind Eval Models (Executed): `gemini-3.5-flash-lite` vs `gemini-4-hydrogen-tiered-xhigh` (Gemini-only).",
+            "Synthesis: 6 tasks via offline `blueprint`; live `litellm`/`claude-cli` self-repair unit-tested (live API run pending).",
         ],
         accent=INNO_DARK_BLUE, bg=CARD_BG, title_size=11.0, body_size=9.5, top_bar=True,
     )

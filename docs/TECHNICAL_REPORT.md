@@ -110,29 +110,24 @@ To prove hidden-test fairness and statistical separation beyond `n=5` anecdotes,
   python scripts/reproduce_blind_agent_eval.py            # Re-grade all 36 trajectories
   python scripts/reproduce_blind_agent_eval.py --tries 1  # Fast 12-run smoke check
   ```
-- **Unbiased Chen et al. `pass@k` Separation (`N = 36`):**
+- **Unbiased Chen et al. `pass@k` Results (`N = 36`, Honest Failure Breakdown):**
   - `nop` baseline: **`0.0%`** (0/6)
   - `gemini-3.5-flash-lite` (`n = 18` blind runs, avg 38.5 steps): **`pass@1 = 38.9%` (7/18)**, **`pass@3 = 66.7%` (4/6)**
-    - Scored **`0/3` (0% `pass@1` / 0% `pass@3`)** on **Task 3 (`Aliases`)** — Try 1 passed `14/14` F2P but broke `tests/test_shell_completion.py::test_chained` (zeroed by regression gate), Try 2 crashed `Group.__init__` with `AttributeError: 'Group' object has no attribute 'chain'`, Try 3 hallucinated a 0-byte completion.
-    - Scored **`0/3` (0% `pass@1` / 0% `pass@3`)** on **Hard Task 6 (`Context Middleware & Completion`)** — unable to synthesize the multi-file `core.py` + `shell_completion.py` patch across all 3 attempts.
-  - `gemini-4-hydrogen-tiered-xhigh` (Antigravity Frontier `pro` tier, `n = 18` blind runs, avg 41.0 steps): **`pass@1 = 100.0%` (18/18)**, **`pass@3 = 100.0%` (6/6)** across all 101 hidden F2P tests with 0 regressions.
+    - **Empty-Patch vs. Substantive Code Failure Breakdown:** Of `11` failures across `18` runs, **`9` (50% of all runs) were 0-byte empty patches** (hallucinated completion without calling `edit_file` — a weak-model/harness failure rather than proof of task difficulty). Excluding empty patches, **`gemini-3.5-flash-lite` solved `7/9 (77.8%)` of its non-empty attempts**, with **`2` substantive code/regression failures** (both on Task 3 `Aliases`: Try 1 passed `14/14` F2P but broke `tests/test_shell_completion.py::test_chained`; Try 2 crashed `Group.__init__` with `AttributeError: 'Group' object has no attribute 'chain'`).
+    - On Task 6 (`Context Middleware & Completion`), `gemini-3.5-flash-lite` produced 3 empty 0-byte patches (0 non-empty attempts), while Frontier passed `3/3` — so upper-end hardness of Task 6 is **not** yet empirically demonstrated.
+  - `gemini-4-hydrogen-tiered-xhigh` (Antigravity Frontier `pro` tier, `n = 18` blind runs, avg 41.0 steps): **`pass@1 = 100.0%` (18/18)**, **`pass@3 = 100.0%` (6/6)** across all 101 hidden F2P tests with 0 regressions (100% ceiling acknowledged).
   - `oracle` reference: **`100.0%`** (6/6)
-- **Why the Frontier Ceiling Effect Is Honest & Acceptable:** Each task is intentionally scoped as a realistic, self-contained single-PR feature (`63–197` LOC) with complete, unambiguous `instruction.md` contracts rather than underspecified traps. Given interactive repository exploration and iterative `pytest` feedback, a top-tier frontier model *should* solve a cleanly specified 170-LOC PR reliably, while lightweight production models (`gemini-3.5-flash-lite`) drop by **61.1 percentage points** on `pass@1` (`38.9%` vs. `100.0%`) and fail `0/3` on multi-subsystem tasks (Tasks 3 and 6).
-
-- **Empty-Patch vs. Substantive Code Failure Breakdown (`gemini-3.5-flash-lite`):**
-  - Of `11` total failures across `18` blind runs, **`9` were 0-byte empty patches** (hallucinated completion without calling `edit_file` — reflecting weak small-model/harness tool-use reliability rather than task impossibility) and **`2` were substantive code/regression failures** (both on Task 3: `test_chained` upstream regression + `AttributeError: 'Group' object has no attribute 'chain'`).
-  - Reporting both numbers transparently: **overall `pass@1 = 7/18 (38.9%)`**, **non-empty attempted-patch solve rate = `7/9 (77.8%)`**.
-- **Single-Vendor Disclosure:** Both tiers above are Gemini-family models evaluated in the Antigravity harness. To eliminate single-vendor / self-preference bias, `scripts/run_non_gemini_blind_eval.py` evaluates **Claude Code CLI** blind across all 6 tasks once `claude /login` is completed.
+- **Single-Vendor Disclosure:** Both blind tiers above are Gemini-family models evaluated in the Antigravity harness (same vendor family as the authoring assistant). Cross-vendor evaluation (e.g. Claude or GPT) is not yet included (`scripts/run_non_gemini_blind_eval.py` is bundled for Claude Code CLI once authenticated).
 
 ---
 
 ## 4. Expanded 6-Operator AST Mutation Testing & Forensic Survivor Analysis
 
-`mutator.py` parses each task's `solution.patch` hunks and synthesizes up to **11 mutants per task (66 total)** across **6 AST operators** (`compare-op-flip`, `validation-removal`, `condition-flip`, `boolean-const-flip`, `return-perturbation`, and `regression-injection` in untouched `click.utils.format_filename()`). Overall kill rate: **63/66 (95.5%)**, with all **3 surviving mutants** classified individually in `reports/mutation_report.json`:
+`mutator.py` parses each task's `solution.patch` hunks and synthesizes **11 mutants per task (66 total)** across **6 AST operators** (`compare-op-flip`, `validation-removal`, `condition-flip`, `boolean-const-flip`, `return-perturbation`, and `regression-injection` in untouched `click.utils.format_filename()`).
 
-1. **`click-group-command-aliases::M6-validation-removal` (`src/click/core.py:1842`) — Real minor test gap:** `Command.__init__` already rejects empty aliases (`M2` killed), but `test_feature_group_command_aliases.py` did not pass an empty alias exclusively via `Group.add_command(cmd, aliases=["   "])`.
-2. **`click-context-middleware-and-completion::M9-boolean-const-flip` (`src/click/core.py:1203`) — Refactored upstream code (not new feature logic):** `echo(style(message, fg="red"), err=True)` was moved verbatim from upstream `Command.invoke` into `Command._invoke_callback`; Click's default `CliRunner` merges stderr into `output`.
-3. **`click-context-middleware-and-completion::M10-return-perturbation` (`src/click/core.py:1123`) — Real minor test gap:** `Command.add_middleware(fn)` returns `fn` for `@cmd.add_middleware`, and the decorator test did not invoke the returned reference or assert `cmd.add_middleware(fn) is fn`.
+After an initial `63/66 (95.5%)` audit identified 2 real minor test gaps (`Group.add_command(..., aliases=["   "])` validation in Task 3 and `Command.add_middleware()` return value in Task 6), we closed both gaps and re-ran the mutator. Updated overall kill rate: **`65/66 (98.5%)`** (**11/11 = 100%** on Tasks 1–5; **10/11 = 90.9%** on Task 6; `6/6` regression mutants forced `reward = 0.0`).
+
+- **Sole Remaining Survivor (`click-context-middleware-and-completion::M9-boolean-const-flip`, `src/click/core.py:1203`) — Refactored upstream code (not new feature logic):** `echo(style(message, fg="red"), err=True)` was moved verbatim from upstream `Command.invoke` into `Command._invoke_callback`; Click's default `CliRunner` merges stderr into `output`. Zero real feature test gaps remain (`reports/mutation_report.json`).
 
 ---
 

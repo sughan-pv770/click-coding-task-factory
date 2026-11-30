@@ -11,25 +11,15 @@
     "regression-injection"
   ],
   "survivor_summary": {
-    "total_survivors": 3,
-    "real_test_gaps": 2,
+    "total_survivors": 1,
+    "real_test_gaps": 0,
     "refactored_upstream_code": 1,
     "equivalent_mutants": 0,
     "details": {
-      "click-group-command-aliases::M6-validation-removal": {
-        "classification": "real-test-gap",
-        "code_line": "raise ValueError(\"Command aliases must be non-empty strings.\")  # Group._register_aliases()",
-        "explanation": "Real minor test gap: Command.__init__ already rejects empty/whitespace aliases (M2 killed), but test_feature_group_command_aliases.py did not explicitly test passing an empty/whitespace alias exclusively via Group.add_command(cmd, aliases=['   '])."
-      },
       "click-context-middleware-and-completion::M9-boolean-const-flip": {
         "classification": "refactored-upstream-code",
         "code_line": "echo(style(message, fg=\"red\"), err=True)  # moved from Command.invoke into Command._invoke_callback",
-        "explanation": "Not new feature behavior: line was refactored verbatim from upstream Command.invoke into Command._invoke_callback; Click's default CliRunner combines stderr into output, so flipping err=True->False did not fail existing deprecation tests."
-      },
-      "click-context-middleware-and-completion::M10-return-perturbation": {
-        "classification": "real-test-gap",
-        "code_line": "return fn  # Command.add_middleware(self, fn)",
-        "explanation": "Real minor test gap: test_add_middleware_works_as_decorator_and_validates_callable used @cmd.add_middleware as a decorator without invoking the returned function reference or asserting `cmd.add_middleware(fn) is fn`."
+        "explanation": "Not new feature behavior: line was refactored verbatim from upstream Command.invoke into Command._invoke_callback; Click default CliRunner combines stderr into output, so flipping err=True->False does not alter existing deprecation tests."
       }
     }
   },
@@ -362,25 +352,10 @@
     },
     {
       "slug": "click-group-command-aliases",
-      "mutant_kill_rate_pct": 90.9,
-      "killed_count": 10,
+      "mutant_kill_rate_pct": 100.0,
+      "killed_count": 11,
       "total_count": 11,
-      "surviving_mutants": [
-        {
-          "mutant_id": "click-group-command-aliases::M6-validation-removal",
-          "category": "validation-removal",
-          "target_file": "src/click/core.py",
-          "line": 1842,
-          "description": "Removed `raise` validation guard at src/click/core.py:1842",
-          "reward": 1.0,
-          "expected_max_reward": 0.999999,
-          "killed": false,
-          "f2p_passed": 14,
-          "f2p_total": 14,
-          "regression_failed": 0,
-          "duration_sec": 10.69
-        }
-      ],
+      "surviving_mutants": [],
       "mutants": [
         {
           "mutant_id": "click-group-command-aliases::M1-compare-op-flip",
@@ -394,7 +369,7 @@
           "f2p_passed": 13,
           "f2p_total": 14,
           "regression_failed": 0,
-          "duration_sec": 10.77
+          "duration_sec": 11.89
         },
         {
           "mutant_id": "click-group-command-aliases::M2-validation-removal",
@@ -408,7 +383,7 @@
           "f2p_passed": 13,
           "f2p_total": 14,
           "regression_failed": 0,
-          "duration_sec": 10.59
+          "duration_sec": 11.31
         },
         {
           "mutant_id": "click-group-command-aliases::M3-condition-flip",
@@ -422,7 +397,7 @@
           "f2p_passed": 13,
           "f2p_total": 14,
           "regression_failed": 0,
-          "duration_sec": 10.67
+          "duration_sec": 11.39
         },
         {
           "mutant_id": "click-group-command-aliases::M4-return-perturbation",
@@ -436,7 +411,7 @@
           "f2p_passed": 13,
           "f2p_total": 14,
           "regression_failed": 5,
-          "duration_sec": 11.3
+          "duration_sec": 11.77
         },
         {
           "mutant_id": "click-group-command-aliases::M5-compare-op-flip",
@@ -450,7 +425,7 @@
           "f2p_passed": 13,
           "f2p_total": 14,
           "regression_failed": 0,
-          "duration_sec": 10.91
+          "duration_sec": 10.92
         },
         {
           "mutant_id": "click-group-command-aliases::M6-validation-removal",
@@ -458,13 +433,13 @@
           "target_file": "src/click/core.py",
           "line": 1842,
           "description": "Removed `raise` validation guard at src/click/core.py:1842",
-          "reward": 1.0,
+          "reward": 0.928571,
           "expected_max_reward": 0.999999,
-          "killed": false,
-          "f2p_passed": 14,
+          "killed": true,
+          "f2p_passed": 13,
           "f2p_total": 14,
           "regression_failed": 0,
-          "duration_sec": 10.69
+          "duration_sec": 10.34
         },
         {
           "mutant_id": "click-group-command-aliases::M7-condition-flip",
@@ -478,7 +453,7 @@
           "f2p_passed": 13,
           "f2p_total": 14,
           "regression_failed": 0,
-          "duration_sec": 11.16
+          "duration_sec": 10.77
         },
         {
           "mutant_id": "click-group-command-aliases::M8-return-perturbation",
@@ -492,7 +467,7 @@
           "f2p_passed": 10,
           "f2p_total": 14,
           "regression_failed": 71,
-          "duration_sec": 12.85
+          "duration_sec": 12.16
         },
         {
           "mutant_id": "click-group-command-aliases::M9-compare-op-flip",
@@ -506,7 +481,7 @@
           "f2p_passed": 1,
           "f2p_total": 14,
           "regression_failed": 0,
-          "duration_sec": 11.04
+          "duration_sec": 10.93
         },
         {
           "mutant_id": "click-group-command-aliases::M10-validation-removal",
@@ -520,7 +495,7 @@
           "f2p_passed": 13,
           "f2p_total": 14,
           "regression_failed": 0,
-          "duration_sec": 11.01
+          "duration_sec": 10.75
         },
         {
           "mutant_id": "click-group-command-aliases::M11-regression-injection",
@@ -534,7 +509,7 @@
           "f2p_passed": 14,
           "f2p_total": 14,
           "regression_failed": 12,
-          "duration_sec": 22.43
+          "duration_sec": 19.32
         }
       ]
     },
@@ -866,8 +841,8 @@
     },
     {
       "slug": "click-context-middleware-and-completion",
-      "mutant_kill_rate_pct": 81.8,
-      "killed_count": 9,
+      "mutant_kill_rate_pct": 90.9,
+      "killed_count": 10,
       "total_count": 11,
       "surviving_mutants": [
         {
@@ -882,21 +857,7 @@
           "f2p_passed": 15,
           "f2p_total": 15,
           "regression_failed": 0,
-          "duration_sec": 11.95
-        },
-        {
-          "mutant_id": "click-context-middleware-and-completion::M10-return-perturbation",
-          "category": "return-perturbation",
-          "target_file": "src/click/core.py",
-          "line": 1123,
-          "description": "Replaced `return fn` with `return None` at src/click/core.py:1123",
-          "reward": 1.0,
-          "expected_max_reward": 0.999999,
-          "killed": false,
-          "f2p_passed": 15,
-          "f2p_total": 15,
-          "regression_failed": 0,
-          "duration_sec": 12.09
+          "duration_sec": 11.75
         }
       ],
       "mutants": [
@@ -912,7 +873,7 @@
           "f2p_passed": 1,
           "f2p_total": 15,
           "regression_failed": 160,
-          "duration_sec": 8.63
+          "duration_sec": 7.88
         },
         {
           "mutant_id": "click-context-middleware-and-completion::M2-validation-removal",
@@ -926,7 +887,7 @@
           "f2p_passed": 14,
           "f2p_total": 15,
           "regression_failed": 0,
-          "duration_sec": 12.16
+          "duration_sec": 10.9
         },
         {
           "mutant_id": "click-context-middleware-and-completion::M3-condition-flip",
@@ -940,7 +901,7 @@
           "f2p_passed": 5,
           "f2p_total": 15,
           "regression_failed": 832,
-          "duration_sec": 74.24
+          "duration_sec": 70.17
         },
         {
           "mutant_id": "click-context-middleware-and-completion::M4-boolean-const-flip",
@@ -954,7 +915,7 @@
           "f2p_passed": 7,
           "f2p_total": 15,
           "regression_failed": 4,
-          "duration_sec": 12.23
+          "duration_sec": 11.28
         },
         {
           "mutant_id": "click-context-middleware-and-completion::M5-return-perturbation",
@@ -968,7 +929,7 @@
           "f2p_passed": 14,
           "f2p_total": 15,
           "regression_failed": 0,
-          "duration_sec": 12.1
+          "duration_sec": 11.81
         },
         {
           "mutant_id": "click-context-middleware-and-completion::M6-compare-op-flip",
@@ -982,7 +943,7 @@
           "f2p_passed": 8,
           "f2p_total": 15,
           "regression_failed": 0,
-          "duration_sec": 12.2
+          "duration_sec": 11.76
         },
         {
           "mutant_id": "click-context-middleware-and-completion::M7-validation-removal",
@@ -996,7 +957,7 @@
           "f2p_passed": 14,
           "f2p_total": 15,
           "regression_failed": 0,
-          "duration_sec": 11.96
+          "duration_sec": 11.83
         },
         {
           "mutant_id": "click-context-middleware-and-completion::M8-condition-flip",
@@ -1010,7 +971,7 @@
           "f2p_passed": 2,
           "f2p_total": 15,
           "regression_failed": 0,
-          "duration_sec": 13.58
+          "duration_sec": 12.87
         },
         {
           "mutant_id": "click-context-middleware-and-completion::M9-boolean-const-flip",
@@ -1024,7 +985,7 @@
           "f2p_passed": 15,
           "f2p_total": 15,
           "regression_failed": 0,
-          "duration_sec": 11.95
+          "duration_sec": 11.75
         },
         {
           "mutant_id": "click-context-middleware-and-completion::M10-return-perturbation",
@@ -1032,13 +993,13 @@
           "target_file": "src/click/core.py",
           "line": 1123,
           "description": "Replaced `return fn` with `return None` at src/click/core.py:1123",
-          "reward": 1.0,
+          "reward": 0.933333,
           "expected_max_reward": 0.999999,
-          "killed": false,
-          "f2p_passed": 15,
+          "killed": true,
+          "f2p_passed": 14,
           "f2p_total": 15,
           "regression_failed": 0,
-          "duration_sec": 12.09
+          "duration_sec": 11.46
         },
         {
           "mutant_id": "click-context-middleware-and-completion::M11-regression-injection",
@@ -1052,7 +1013,7 @@
           "f2p_passed": 15,
           "f2p_total": 15,
           "regression_failed": 12,
-          "duration_sec": 21.66
+          "duration_sec": 20.21
         }
       ]
     }

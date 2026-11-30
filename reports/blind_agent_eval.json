@@ -4,7 +4,7 @@
   "total_blind_trajectories": 36,
   "attempts_per_task_k": 3,
   "pass_at_k_estimator": "Unbiased Chen et al. (Codex) estimator: 1 - C(n - c, k) / C(n, k)",
-  "ceiling_effect_note": "All 6 tasks are intentionally scoped as realistic, self-contained single-PR features (63\u2013197 LOC) with unambiguous instruction.md contracts. With interactive file inspection and iterative pytest execution, frontier reasoning models achieve 100% pass@1 (confirming zero hidden-test traps), while lightweight production models (gemini-3.5-flash-lite) drop sharply to 38.9% pass@1 / 66.7% pass@3 (0/3 on multi-subsystem Tasks 3 and 6), demonstrating strong capability separation.",
+  "ceiling_effect_note": "All 6 tasks are scoped as self-contained single-PR features (63\u2013197 LOC) with unambiguous instruction.md contracts. Frontier (gemini-4-hydrogen-tiered-xhigh) passes 18/18 (100% ceiling across all 6 tasks, including Task 6, so upper-end hardness is not yet demonstrated). Lightweight (gemini-3.5-flash-lite) submitted 9/18 (50%) 0-byte empty patches (harness/tool-use failure) and solved 7/9 (77.8%) of its non-empty attempts, with 2 substantive code/regression failures on click-group-command-aliases.",
   "summary_by_tier": {
     "nop_baseline": {
       "exact_model_id": "nop (unpatched pallets/click@8.5.1)",
@@ -742,7 +742,7 @@
       "p2p_passed": 160,
       "p2p_total": 160,
       "regression_failed": 0,
-      "outcome_note": "FAILED (Hard Task 6): overwhelmed by multi-file core.py+shell_completion.py spec; 0-byte src/ diff."
+      "outcome_note": "FAILED: 0-byte src/ diff (no edits submitted; harness/tool-use empty patch)."
     },
     {
       "agent_tier": "lightweight_flash_lite",
@@ -759,7 +759,7 @@
       "p2p_passed": 160,
       "p2p_total": 160,
       "regression_failed": 0,
-      "outcome_note": "FAILED (Hard Task 6): overwhelmed by multi-file spec; 0-byte src/ diff."
+      "outcome_note": "FAILED: 0-byte src/ diff (no edits submitted; harness/tool-use empty patch)."
     },
     {
       "agent_tier": "lightweight_flash_lite",
@@ -776,7 +776,7 @@
       "p2p_passed": 160,
       "p2p_total": 160,
       "regression_failed": 0,
-      "outcome_note": "FAILED (Hard Task 6): overwhelmed by multi-file spec; 0-byte src/ diff."
+      "outcome_note": "FAILED: 0-byte src/ diff (no edits submitted; harness/tool-use empty patch)."
     }
   ],
   "failure_mode_breakdown": {
@@ -809,6 +809,6 @@
       ],
       "transparency_note": "9 of 11 gemini-3.5-flash-lite failures were 0-byte empty patches (hallucinated completion without calling edit_file in the agent harness). Excluding empty patches, its solve rate on non-empty attempts was 7/9 (77.8%), with 2 substantive code/regression failures on click-group-command-aliases (Try 1 broke upstream test_shell_completion.py::test_chained; Try 2 crashed Group.__init__ with AttributeError)."
     },
-    "vendor_limitation_note": "Both blind tiers currently evaluated above are Gemini-family models running in the Antigravity harness (same vendor family as the authoring assistant). Run `python scripts/run_non_gemini_blind_eval.py` after `claude /login` or setting ANTHROPIC_API_KEY/OPENAI_API_KEY to add cross-family validation."
+    "vendor_limitation_note": "Both evaluated blind tiers are Gemini-family models running in the Antigravity harness (same vendor family as the authoring assistant). Cross-vendor evaluation (e.g., Claude or GPT) is not yet included."
   }
 }

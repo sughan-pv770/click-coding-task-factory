@@ -124,6 +124,10 @@ def test_alias_same_as_canonical_or_empty_raises():
     cli = click.Group("cli")
     with pytest.raises(ValueError):
         cli.add_command(click.Command("deploy", aliases=["deploy"]))
+    with pytest.raises(ValueError):
+        cli.add_command(click.Command("build"), aliases=[""])
+    with pytest.raises(ValueError):
+        cli.add_command(click.Command("build"), aliases=["   "])
 
 
 def test_help_displays_aliases_inline_without_duplicate_rows():

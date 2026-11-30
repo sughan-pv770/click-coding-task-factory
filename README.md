@@ -23,10 +23,10 @@
 - **Verified in Real Harbor Docker (`12/12` Container Trials, `0` Exceptions):** All 6 tasks passed `harbor lint --select ALL` (`0/17`), `harbor run -a nop` (`0.0`), and `harbor run -a oracle` (`1.0`) inside isolated Linux Docker containers (`Docker 28.1.1-1`, `harbor 0.25.0`), with verbatim `result.json`, `reward.txt`, `report.json`, and `/app/src` transfer manifests archived in [`reports/harbor_docker_logs/`](reports/harbor_docker_logs/).
 - **36-Run Blind `pass@1` / `pass@3` Benchmark (Reproducible in 1 Command):** 6 tasks × 3 attempts × 2 Gemini tiers (`instruction.md` only, `src/` diff only):
   - `nop`: **`0.0%`**
-  - `gemini-3.5-flash-lite` (`n = 18`): **`pass@1 = 38.9%` (7/18)**, **`pass@3 = 66.7%` (4/6)** — transparently broken down into **9 empty-patch failures vs. 2 substantive code/regression failures** (`7/9 = 77.8%` on non-empty patches).
-  - `gemini-4-hydrogen-tiered-xhigh` (`n = 18`): **`pass@1 = 100.0%` (18/18)**, **`pass@3 = 100.0%` (6/6)** (frontier ceiling acknowledged).
-  - Reproduce via `python scripts/reproduce_blind_agent_eval.py` (or `--tries 1` for fast 12-run check); add cross-vendor Claude Code CLI via `python scripts/run_non_gemini_blind_eval.py`.
-- **6-Operator AST Mutation Engine (`63/66 = 95.5%` Killed) & Forensic Survivor Audit:** Every surviving mutant is individually classified in `reports/mutation_report.json` (`2` real minor test gaps + `1` refactored upstream line); `6/6` regression mutants forced `reward = 0.0`.
+  - `gemini-3.5-flash-lite` (`n = 18`): **`7/9 (77.8%)` solved on non-empty runs** (`9/18` runs were 0-byte empty harness patches; `2` substantive code/regression failures on Task 3; overall `pass@1 = 38.9%`, `pass@3 = 66.7%`).
+  - `gemini-4-hydrogen-tiered-xhigh` (`n = 18`): **`18/18 (100.0%)`** (frontier ceiling acknowledged; upper-end hardness of Task 6 not yet demonstrated; both tiers are Gemini-family).
+  - Reproduce all 36 archived trajectories via `python scripts/reproduce_blind_agent_eval.py` (or `--tries 1` for fast 12-run check).
+- **6-Operator AST Mutation Engine (`65/66 = 98.5%` Killed) & Forensic Survivor Audit:** Closed both initial test gaps (`add_command` empty alias + `add_middleware` return value), leaving **0 real feature test gaps** and only 1 refactored upstream line (`T6 M9`, documented in `reports/mutation_report.json`); `6/6` regression mutants forced `reward = 0.0`.
 - **Verbatim Environment Proof:** Exact installed versions archived in `reports/pip_freeze.txt`.
 
 ---
