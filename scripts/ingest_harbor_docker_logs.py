@@ -73,7 +73,7 @@ def main() -> int:
                 task[key]["regression_failed"] = reg_fail
                 task[key]["command"] = (
                     f"harbor run -p tasks/{slug} -a {mode} -k 1 "
-                    f"-o reports/harbor_docker_logs/{slug}/{mode} --no-delete -y"
+                    f"-o reports/harbor_docker_logs/{slug}/{mode} -y"
                 )
                 updated += 1
 

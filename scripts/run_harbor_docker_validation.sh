@@ -42,10 +42,10 @@ for TASK_DIR in "${ROOT_DIR}"/tasks/*; do
   rm -rf "${NOP_OUT}" "${ORA_OUT}"
 
   echo "[2/3] harbor run (nop -> expected reward 0.0)"
-  harbor run -p "${TASK_DIR}" -a nop -k 1 -o "${NOP_OUT}" --no-delete -y | tee "${LOGS_ROOT}/${SLUG}_nop_stdout.log"
+  harbor run -p "${TASK_DIR}" -a nop -k 1 -o "${NOP_OUT}" -y | tee "${LOGS_ROOT}/${SLUG}_nop_stdout.log"
 
   echo "[3/3] harbor run (oracle -> expected reward 1.0)"
-  harbor run -p "${TASK_DIR}" -a oracle -k 1 -o "${ORA_OUT}" --no-delete -y | tee "${LOGS_ROOT}/${SLUG}_oracle_stdout.log"
+  harbor run -p "${TASK_DIR}" -a oracle -k 1 -o "${ORA_OUT}" -y | tee "${LOGS_ROOT}/${SLUG}_oracle_stdout.log"
 
   NOP_REWARD="$(find "${NOP_OUT}" -name reward.txt -exec cat {} + | head -n 1 | tr -d '[:space:]')"
   ORA_REWARD="$(find "${ORA_OUT}" -name reward.txt -exec cat {} + | head -n 1 | tr -d '[:space:]')"
