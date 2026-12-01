@@ -1,7 +1,7 @@
 # Technical Report — Click Coding Task Factory (Track 1)
 
 **Event:** Innodata AI Hackathon (Track 1: Coding Task Factory)  
-**Team:** Team Pirates | **Team Leader:** Sughan PV (Solo Submission)  
+**Team:** Team Pirates | **Team Leader:** Sughan PV  
 **Target Repository:** `pallets/click` @ stable release tag `8.5.1` (`cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`)  
 **License of Base Repo:** BSD-3-Clause  
 **Task Framework:** Harbor `v0.25.0` (`schema_version = "1.4"`)

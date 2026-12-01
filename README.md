@@ -1,7 +1,7 @@
 # Click Coding Task Factory — Innodata AI Hackathon (Track 1)
 
 **Team:** Team Pirates  
-**Team Leader:** Sughan PV (Solo Submission)  
+**Team Leader:** Sughan PV  
 **Track:** Track 1 — Coding Task Factory  
 **Target Repository:** [`pallets/click`](https://github.com/pallets/click) @ tag `8.5.1` (`cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`)  
 **Task Interface:** Harbor Framework `v0.25.0` (`schema_version = "1.4"`)

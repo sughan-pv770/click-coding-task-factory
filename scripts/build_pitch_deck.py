@@ -396,7 +396,7 @@ def build_official_deck(
     itf.margin_left = itf.margin_right = itf.margin_top = itf.margin_bottom = 0
 
     meta_lines = [
-        ("Team: ", "Team Pirates  |  Sughan PV (Solo Submission)"),
+        ("Team: ", "Team Pirates  |  Team Leader: Sughan PV"),
         ("Commit: ", "pallets/click @ cf19179e (Docker: 2,434 Linux / 2,350 Win tests)"),
         ("GitHub Repo: ", "https://github.com/sughan-pv770/click-coding-task-factory"),
         ("Demo Video: ", "[Paste 3–4 min Walkthrough Video URL before upload]"),

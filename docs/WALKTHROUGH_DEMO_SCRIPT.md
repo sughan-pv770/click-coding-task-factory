@@ -1,6 +1,6 @@
 # End-to-End Walkthrough Demo Script (3.5–4.5 Minutes)
 
-**Team:** Team Pirates | **Presenter:** Sughan PV (Solo) | **Track 1:** Coding Task Factory (`pallets/click`)
+**Team:** Team Pirates | **Team Leader:** Sughan PV | **Track 1:** Coding Task Factory (`pallets/click`)
 
 > **Before Recording:** Push this repo to GitHub and open it in a **free GitHub Codespace** (our `.devcontainer/devcontainer.json` pre-installs Docker-in-Docker + Python 3.12 + `harbor==0.25.0`). Recording inside Codespaces lets you show **real live `harbor run` Docker container execution** on camera! Then upload the recording (unlisted YouTube / Google Drive) and paste both URLs on Slides 1 & 8.
 
