@@ -1,0 +1,143 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..2b42b8c 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1033,6 +1033,7 @@ class Command:
+     hidden: bool
+     deprecated: bool | str
+ 
++<<<SEARCH>>>
+     def __init__(
+         self,
+         name: str | None,
+@@ -1042,11 +1043,60 @@ class Command:
+         help: str | None = None,
+         epilog: str | None = None,
+         short_help: str | None = None,
+-        options_metavar: str | None = "[OPTIONS]",
++        options_metavar: str | None = None,
+         add_help_option: bool = True,
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        **kwargs: t.Any,
++    ) -> None:
++<<<REPLACE>>>
++    def __init__(
++        self,
++        name: str | None,
++        context_settings: cabc.MutableMapping[str, t.Any] | None = None,
++        callback: t.Callable[..., t.Any] | None = None,
++        params: list[Parameter] | None = None,
++        help: str | None = None,
++        epilog: str | None = None,
++        short_help: str | None = None,
++        options_metavar: str | None = None,
++        add_help_option: bool = True,
++        no_args_is_help: bool = False,
++        hidden: bool = False,
++        deprecated: bool | str = False,
++        *,
++        middleware: cabc.Sequence[t.Callable[[Context, t.Callable[[], t.Any]], t.Any]] = (),
++        inherit_middleware: bool = True,
++        completion_filter: t.Callable[[Context, str, list[CompletionItem]], cabc.Sequence[CompletionItem | str]] | None = None,
++        **kwargs: t.Any,
++    ) -> None:
++        # Validate middleware
++        for fn in middleware:
++            if not callable(fn):
++                raise TypeError(f"Middleware {fn!r} is not callable")
++        if completion_filter is not None and not callable(completion_filter):
++            raise TypeError(f"completion_filter {completion_filter!r} is not callable")
++        self.middleware: list[t.Callable[[Context, t.Callable[[], t.Any]], t.Any]] = list(middleware)
++        self.inherit_middleware: bool = inherit_middleware
++        self.completion_filter = completion_filter
++
++        super().__init__(
++            name=name,
++            context_settings=context_settings,
++            callback=callback,
++            params=params,
++            help=help,
++            epilog=epilog,
++            short_help=short_help,
++            options_metavar=options_metavar,
++            add_help_option=add_help_option,
++            no_args_is_help=no_args_is_help,
++            hidden=hidden,
++            deprecated=deprecated,
++            **kwargs,
++        )
++        deprecated: bool | str = False,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -3823,3 +3873,68 @@ def __getattr__(name: str) -> object:
+         return _MultiCommand
+ 
+     raise AttributeError(name)
++<<<SEARCH>>>
++    def add_middleware(
++        self,
++        fn: t.Callable[[Context, t.Callable[[], t.Any]], t.Any],
++    ) -> t.Callable[[Context, t.Callable[[], t.Any]], t.Any]:
++        """Add a middleware function to this command.
++
++        The function is appended to :attr:`middleware` and returned so it can
++        be used as a decorator.
++        """
++        if not callable(fn):
++            raise TypeError(f"Middleware {fn!r} is not callable")
++        self.middleware.append(fn)
++        return fn
++
++    def get_effective_middleware(self, ctx: Context) -> tuple[t.Callable[[Context, t.Callable[[], t.Any]], t.Any], ...]:
++        """Return a tuple of middleware functions that should run for *ctx*.
++
++        The order is outermost → innermost, following the lineage rules
++        described in the feature spec.
++        """
++        lineage: list[Command] = []
++        cur_ctx = ctx
++        while cur_ctx is not None:
++            cmd = cur_ctx.command
++            lineage.append(cmd)
++            if not cmd
++<<<REPLACE>>>
++    def add_middleware(
++        self,
++        fn: t.Callable[[Context, t.Callable[[], t.Any]], t.Any],
++    ) -> t.Callable[[Context, t.Callable[[], t.Any]], t.Any]:
++        """Add a middleware function to this command.
++
++        The function is appended to :attr:`middleware` and returned so it can
++        be used as a decorator.
++        """
++        if not callable(fn):
++            raise TypeError(f"Middleware {fn!r} is not callable")
++        self.middleware.append(fn)
++        return fn
++
++    def get_effective_middleware(self, ctx: Context) -> tuple[t.Callable[[Context, t.Callable[[], t.Any]], t.Any], ...]:
++        """Return a tuple of middleware functions that should run for *ctx*.
++
++        The order is outermost → innermost, following the lineage rules
++        described in the feature spec.
++        """
++        lineage: list[Command] = []
++        cur_ctx = ctx
++        while cur_ctx is not None:
++            cmd = cur_ctx.command
++            lineage.append(cmd)
++            if not cmd:
++                break
++            if cmd.inherit_middleware:
++                cur_ctx = cmd.make_context(
++                    cmd.name,
++                    args=[],
++                    parent=cur_ctx.parent,
++                )
++            else:
++                break
++        # The middleware should run from the outermost to the innermost
++        return tuple(reversed([c.middleware for c in lineage if c.middleware]))

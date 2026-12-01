@@ -1,0 +1,146 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 14,
+            "passed": 14,
+            "failed": 0,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1796100498.016322,
+            "stop": 1796100498.533
+        },
+        "tests": [
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_exact_number_parsing",
+                "status": "passed",
+                "duration": 0.0012163999781478196,
+                "start": 1796100498.5088897,
+                "stop": 1796100498.5105586,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_range_dash_parsing",
+                "status": "passed",
+                "duration": 0.0010263999574817717,
+                "start": 1796100498.510963,
+                "stop": 1796100498.5123181,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_range_tilde_parsing",
+                "status": "passed",
+                "duration": 0.0012238000053912401,
+                "start": 1796100498.5126562,
+                "stop": 1796100498.5144758,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_ge_parsing",
+                "status": "passed",
+                "duration": 0.0014134999946691096,
+                "start": 1796100498.515099,
+                "stop": 1796100498.5169036,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_gt_parsing",
+                "status": "passed",
+                "duration": 0.0011331999849062413,
+                "start": 1796100498.5173311,
+                "stop": 1796100498.5187404,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_le_parsing",
+                "status": "passed",
+                "duration": 0.0009452000085730106,
+                "start": 1796100498.5190742,
+                "stop": 1796100498.5202777,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_lt_parsing",
+                "status": "passed",
+                "duration": 0.0011381999938748777,
+                "start": 1796100498.5207267,
+                "stop": 1796100498.5221763,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_invalid_spec_raises",
+                "status": "passed",
+                "duration": 0.0009741999965626746,
+                "start": 1796100498.5225587,
+                "stop": 1796100498.523843,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_passthrough_of_numeric_spec_instance",
+                "status": "passed",
+                "duration": 0.0009487000352237374,
+                "start": 1796100498.524246,
+                "stop": 1796100498.5254714,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_contains_and_clamp_methods",
+                "status": "passed",
+                "duration": 0.0008235999848693609,
+                "start": 1796100498.5257971,
+                "stop": 1796100498.5268874,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_to_info_dict_reflects_clamp_flag",
+                "status": "passed",
+                "duration": 0.0008486999722663313,
+                "start": 1796100498.5272114,
+                "stop": 1796100498.5283084,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_exported_symbols_are_accessible",
+                "status": "passed",
+                "duration": 0.0008295000006910414,
+                "start": 1796100498.5286222,
+                "stop": 1796100498.5297065,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_whitespace_is_ignored",
+                "status": "passed",
+                "duration": 0.0008574000094085932,
+                "start": 1796100498.5300114,
+                "stop": 1796100498.531119,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_range_lower_greater_than_upper_fails",
+                "status": "passed",
+                "duration": 0.0009033000096678734,
+                "start": 1796100498.5314496,
+                "stop": 1796100498.5325992,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            }
+        ]
+    }
+}

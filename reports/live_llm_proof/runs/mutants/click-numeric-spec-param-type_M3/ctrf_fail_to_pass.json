@@ -1,0 +1,164 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 14,
+            "passed": 8,
+            "failed": 6,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1796100511.912824,
+            "stop": 1796100512.6743586
+        },
+        "tests": [
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_exact_number_parsing",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0018804999999701977,
+                "start": 1796100512.3974388,
+                "stop": 1796100512.5539382,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py",
+                "trace": "..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:11: in test_exact_number_parsing\n    assert not spec.contains(41)\nE   assert not True\nE    +  where True = contains(41)\nE    +    where contains = <click.types.NumericSpec object at 0x0000023786235CC0>.contains",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_range_dash_parsing",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0024324000405613333,
+                "start": 1796100512.5548723,
+                "stop": 1796100512.5630307,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py",
+                "trace": "..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:19: in test_range_dash_parsing\n    assert not spec.contains(9.9)\nE   assert not True\nE    +  where True = contains(9.9)\nE    +    where contains = <click.types.NumericSpec object at 0x0000023784317500>.contains",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_range_tilde_parsing",
+                "status": "passed",
+                "duration": 0.0010017000022344291,
+                "start": 1796100512.563412,
+                "stop": 1796100512.56478,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_ge_parsing",
+                "status": "passed",
+                "duration": 0.0008772000146564096,
+                "start": 1796100512.5651367,
+                "stop": 1796100512.5663378,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_gt_parsing",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.001047800062224269,
+                "start": 1796100512.5666835,
+                "stop": 1796100512.572709,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py",
+                "trace": "..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:40: in test_gt_parsing\n    assert not spec.contains(5)\nE   assert not True\nE    +  where True = contains(5)\nE    +    where contains = <click.types.NumericSpec object at 0x0000023784330440>.contains",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_le_parsing",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0010065999522339553,
+                "start": 1796100512.5730605,
+                "stop": 1796100512.6125724,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py",
+                "trace": "..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:48: in test_le_parsing\n    assert spec.contains(10)\n           ^^^^^^^^^^^^^^^^^\nsrc\\click\\types.py:991: in contains\n    if value < self.lower:\n       ^^^^^^^^^^^^^^^^^^\nE   TypeError: '<' not supported between instances of 'int' and 'NoneType'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_lt_parsing",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0012307999713812023,
+                "start": 1796100512.6130538,
+                "stop": 1796100512.6549294,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py",
+                "trace": "..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:55: in test_lt_parsing\n    assert not spec.contains(10)\n               ^^^^^^^^^^^^^^^^^\nsrc\\click\\types.py:991: in contains\n    if value < self.lower:\n       ^^^^^^^^^^^^^^^^^^\nE   TypeError: '<' not supported between instances of 'int' and 'NoneType'",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_invalid_spec_raises",
+                "status": "passed",
+                "duration": 0.0010350000229664147,
+                "start": 1796100512.65537,
+                "stop": 1796100512.656679,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_passthrough_of_numeric_spec_instance",
+                "status": "passed",
+                "duration": 0.0009698999929241836,
+                "start": 1796100512.6570065,
+                "stop": 1796100512.6582415,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_contains_and_clamp_methods",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0015372000052593648,
+                "start": 1796100512.6591527,
+                "stop": 1796100512.6680107,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py",
+                "trace": "..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:73: in test_contains_and_clamp_methods\n    assert not spec.contains(4)\nE   assert not True\nE    +  where True = contains(4)\nE    +    where contains = <click.types.NumericSpec object at 0x00000237861E4940>.contains",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_to_info_dict_reflects_clamp_flag",
+                "status": "passed",
+                "duration": 0.0008535000088158995,
+                "start": 1796100512.6684005,
+                "stop": 1796100512.66953,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_exported_symbols_are_accessible",
+                "status": "passed",
+                "duration": 0.0007938000198919326,
+                "start": 1796100512.669901,
+                "stop": 1796100512.6709576,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_whitespace_is_ignored",
+                "status": "passed",
+                "duration": 0.0008937999955378473,
+                "start": 1796100512.6712725,
+                "stop": 1796100512.6724198,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_range_lower_greater_than_upper_fails",
+                "status": "passed",
+                "duration": 0.0009725000127218664,
+                "start": 1796100512.6727598,
+                "stop": 1796100512.6739936,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            }
+        ]
+    }
+}

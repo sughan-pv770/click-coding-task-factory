@@ -1,0 +1,155 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 14,
+            "passed": 11,
+            "failed": 3,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1796100583.1606214,
+            "stop": 1796100583.8358707
+        },
+        "tests": [
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_exact_number_parsing",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.001488600013544783,
+                "start": 1796100583.6452496,
+                "stop": 1796100583.8004277,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py",
+                "trace": "..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:10: in test_exact_number_parsing\n    assert spec.contains(42)\nE   assert False\nE    +  where False = contains(42)\nE    +    where contains = <click.types.NumericSpec object at 0x00000265D8BE9680>.contains",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_range_dash_parsing",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0012614000006578863,
+                "start": 1796100583.8008914,
+                "stop": 1796100583.8107104,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py",
+                "trace": "..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:17: in test_range_dash_parsing\n    assert spec.lower_inclusive and spec.upper_inclusive\nE   assert (True and False)\nE    +  where True = <click.types.NumericSpec object at 0x00000265D8C17F00>.lower_inclusive\nE    +  and   False = <click.types.NumericSpec object at 0x00000265D8C17F00>.upper_inclusive",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_range_tilde_parsing",
+                "status": "passed",
+                "duration": 0.000909099995624274,
+                "start": 1796100583.8111603,
+                "stop": 1796100583.8123548,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_ge_parsing",
+                "status": "passed",
+                "duration": 0.0012227999977767467,
+                "start": 1796100583.8127327,
+                "stop": 1796100583.8142848,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_gt_parsing",
+                "status": "passed",
+                "duration": 0.0010334999824408442,
+                "start": 1796100583.8146253,
+                "stop": 1796100583.8159468,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_le_parsing",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0010257999820169061,
+                "start": 1796100583.8162665,
+                "stop": 1796100583.8217134,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py",
+                "trace": "..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:47: in test_le_parsing\n    assert spec.upper_inclusive\nE   assert False\nE    +  where False = <click.types.NumericSpec object at 0x00000265D8C31300>.upper_inclusive",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_lt_parsing",
+                "status": "passed",
+                "duration": 0.0015770999889355153,
+                "start": 1796100583.8220952,
+                "stop": 1796100583.8242984,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_invalid_spec_raises",
+                "status": "passed",
+                "duration": 0.001119400025345385,
+                "start": 1796100583.8248057,
+                "stop": 1796100583.8262446,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_passthrough_of_numeric_spec_instance",
+                "status": "passed",
+                "duration": 0.0009410999773535877,
+                "start": 1796100583.8265977,
+                "stop": 1796100583.8278284,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_contains_and_clamp_methods",
+                "status": "passed",
+                "duration": 0.0009110000391956419,
+                "start": 1796100583.828354,
+                "stop": 1796100583.8295257,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_to_info_dict_reflects_clamp_flag",
+                "status": "passed",
+                "duration": 0.0007992999744601548,
+                "start": 1796100583.829892,
+                "stop": 1796100583.830965,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_exported_symbols_are_accessible",
+                "status": "passed",
+                "duration": 0.0008187999774236232,
+                "start": 1796100583.8312836,
+                "stop": 1796100583.8323822,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_whitespace_is_ignored",
+                "status": "passed",
+                "duration": 0.0009033999813254923,
+                "start": 1796100583.8327615,
+                "stop": 1796100583.8339531,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_range_lower_greater_than_upper_fails",
+                "status": "passed",
+                "duration": 0.0009318000229541212,
+                "start": 1796100583.834265,
+                "stop": 1796100583.8355231,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py"
+            }
+        ]
+    }
+}

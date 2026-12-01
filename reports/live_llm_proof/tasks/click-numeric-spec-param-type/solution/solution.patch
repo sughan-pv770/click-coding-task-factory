@@ -1,0 +1,166 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..b4946e8 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -142,3 +142,8 @@ def __getattr__(name: str) -> object:
+         return _get_text_stream
+ 
+     raise AttributeError(name)
++
++# Export the new numeric specification param type and its helper class.
++from .types import NumericSpec
++from .types import NumericSpecParamType
++from .types import NUMSPEC
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..386167a 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1435,3 +1435,148 @@ class OptionHelpExtra(t.TypedDict, total=False):
+     default: str
+     range: str
+     required: str
++
++# ---------------------------------------------------------------------------
++# Numeric specification parsing – new feature (click-numeric-spec-param-type)
++# ---------------------------------------------------------------------------
++
++import re
++from typing import Optional
++
++
++class NumericSpec:
++    """Immutable representation of a numeric range specification.
++
++    ``lower`` and ``upper`` may be ``None`` to indicate an unbounded side.
++    Inclusivity flags control whether the bound itself is considered part of
++    the range.
++    """
++
++    __slots__ = ("lower", "upper", "lower_inclusive", "upper_inclusive")
++
++    def __init__(
++        self,
++        lower: Optional[float],
++        upper: Optional[float],
++        lower_inclusive: bool = True,
++        upper_inclusive: bool = True,
++    ) -> None:
++        object.__setattr__(self, "lower", lower)
++        object.__setattr__(self, "upper", upper)
++        object.__setattr__(self, "lower_inclusive", lower_inclusive)
++        object.__setattr__(self, "upper_inclusive", upper_inclusive)
++
++    def __setattr__(self, name, value):  # pragma: no cover
++        raise AttributeError("NumericSpec instances are immutable")
++
++    def contains(self, value: float) -> bool:
++        """Return ``True`` if *value* satisfies the specification.
++
++        The check respects ``lower_inclusive`` and ``upper_inclusive``.
++        """
++        if self.lower is not None:
++            if self.lower_inclusive:
++                if value < self.lower:
++                    return False
++            else:
++                if value <= self.lower:
++                    return False
++        if self.upper is not None:
++            if self.upper_inclusive:
++                if value > self.upper:
++                    return False
++            else:
++                if value >= self.upper:
++                    return False
++        return True
++
++    def clamp(self, value: float) -> float:
++        """Clamp *value* to the nearest bound defined by the spec.
++
++        If a side is unbounded, the original value is returned for that side.
++        """
++        if self.lower is not None and value < self.lower:
++            return self.lower
++        if self.upper is not None and value > self.upper:
++            return self.upper
++        return value
++
++
++class NumericSpecParamType(ParamType):
++    """Parse a human‑readable numeric specification into :class:`NumericSpec`.
++
++    The type implements the full :class:`ParamType` protocol and can be used
++    directly as a ``type=`` argument for :class:`click.Option`.
++    """
++
++    name = "numeric_spec"
++
++    _PATTERNS = [
++        # Exact number (int or float)
++        (re.compile(r"^(?P<num>-?\d+(?:\.\d*)?)$"), "exact"),
++        # Inclusive range with dash or tilde, e.g. 10-20 or 10~20
++        (re.compile(r"^(?P<low>-?\d+(?:\.\d*)?)\s*[-~]\s*(?P<high>-?\d+(?:\.\d*)?)$"), "range"),
++        # >= lower inclusive
++        (re.compile(r"^>=\s*(?P<low>-?\d+(?:\.\d*)?)$"), "ge"),
++        # > lower exclusive
++        (re.compile(r"^>\s*(?P<low>-?\d+(?:\.\d*)?)$"), "gt"),
++        # <= upper inclusive
++        (re.compile(r"^<=\s*(?P<high>-?\d+(?:\.\d*)?)$"), "le"),
++        # < upper exclusive
++        (re.compile(r"^<\s*(?P<high>-?\d+(?:\.\d*)?)$"), "lt"),
++    ]
++
++    def __init__(self, *, clamp: bool = False) -> None:
++        self.clamp = clamp
++        super().__init__()
++
++    def convert(self, value, param, ctx):  # type: ignore[override]
++        # Passthrough already‑typed defaults.
++        if isinstance(value, NumericSpec):
++            return value
++
++        if not isinstance(value, str):
++            self.fail(f"{value!r} is not a valid numeric specification", param, ctx)
++
++        value = value.strip()
++        for pattern, kind in self._PATTERNS:
++            m = pattern.match(value)
++            if not m:
++                continue
++            if kind == "exact":
++                num = float(m.group("num"))
++                return NumericSpec(lower=num, upper=num)
++            if kind == "range":
++                low = float(m.group("low"))
++                high = float(m.group("high"))
++                if low > high:
++                    self.fail(
++                        f"range lower bound {low} is greater than upper bound {high}",
++                        param,
++                        ctx,
++                    )
++                return NumericSpec(lower=low, upper=high)
++            if kind == "ge":
++                low = float(m.group("low"))
++                return NumericSpec(lower=low, upper=None)
++            if kind == "gt":
++                low = float(m.group("low"))
++                return NumericSpec(lower=low, upper=None, lower_inclusive=False)
++            if kind == "le":
++                high = float(m.group("high"))
++                return NumericSpec(lower=None, upper=high)
++            if kind == "lt":
++                high = float(m.group("high"))
++                return NumericSpec(lower=None, upper=high, upper_inclusive=False)
++        # No pattern matched.
++        self.fail(f"invalid numeric specification: {value!r}", param, ctx)
++
++    def get_metavar(self, param):  # type: ignore[override]
++        return "RANGE"
++
++    def to_info_dict(self):  # type: ignore[override]
++        return {"type": "numeric_spec", "clamp": self.clamp}
++
++
++# Ready‑to‑use instance mirroring other built‑in types.
++NUMSPEC = NumericSpecParamType()

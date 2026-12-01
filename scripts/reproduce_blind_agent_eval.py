@@ -38,6 +38,10 @@ def main() -> int:
     ensure_repo_at_commit(repo_dir, repo_cfg)
 
     runs = [r for r in data["runs"] if int(r.get("attempt", 1)) <= args.tries]
+    non_gem_path = root / "reports" / "non_gemini_blind_eval.json"
+    if non_gem_path.is_file():
+        ng_data = json.loads(non_gem_path.read_text(encoding="utf-8"))
+        runs.extend(r for r in ng_data.get("runs", []) if int(r.get("attempt", 1)) <= args.tries)
     mismatches = 0
     print(f"{'Model ID':32s} | {'Task Slug':40s} | {'Try':3s} | {'Rew':4s} | {'F2P':5s} | {'Reg':3s}")
     print("-" * 102)

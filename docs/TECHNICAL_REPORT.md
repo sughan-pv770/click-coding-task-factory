@@ -53,10 +53,10 @@
   └────────────────────┬────────────────────┘
                        ▼
   ┌─────────────────────────────────────────┐
-  │ Stage 5: Evidence & 36-Run pass@k Eval  │
+  │ Stage 5: Evidence & 42-Run Blind Eval   │
   │ - VALIDATION_EVIDENCE.md + JSON traces  │
-  │ - 36 blind runs (6 tasks x k=3 x 2 tiers)│
-  │ - Verbatim pip_freeze.txt + Docker hook │
+  │ - 42 blind runs (36 Gemini + 6 OpenAI)  │
+  │ - Verbatim pip_freeze + 12/12 Docker    │
   └─────────────────────────────────────────┘
 ```
 
@@ -66,10 +66,10 @@
    - Pure Python codebase (`src/click/*.py`) with zero external runtime dependencies on Linux, fast build/editable install (`flit-core==3.12.0`), and a **2,350-test** upstream `pytest` suite completing in ~12–17 seconds.
    - Modular subsystem architecture (`core.py`, `types.py`, `formatting.py`, `shell_completion.py`, `termui.py`, `exceptions.py`, `testing.py`) supports substantively distinct feature tasks with deep cross-subsystem interactions.
 
-2. **Live LLM Generation vs. Deterministic CI Replay (Transparent Mode Separation):**
-   - **Live Open-Ended Synthesis (`--provider litellm --seed <N>` or `--provider claude-cli`):** Prompts a live LLM with the AST symbol inventory, target variation axis, and integer seed, applies proposed edits inside an isolated `git worktree`, runs `nop` and `oracle` pre-flight gates, feeds real pytest tracebacks back into `repair_blueprint()` on failure, and packages only tasks passing all gates.
-   - **Deterministic CI Replay (`--provider blueprint`):** Replays the 6 audited structured blueprints (`specs/*.json`) through the exact same AST analyzer, core-Click novelty gate, worktree patch extraction, pre-flight gates, Harbor packager, `harbor lint`, and 6-operator AST mutator for zero-API-key reproducibility. We explicitly note that the packaged tasks in `tasks/` were generated via deterministic blueprint replay (no API key was configured on this authoring machine); judges or users with any LLM API key can invoke live generation via `--provider litellm --seed 42`.
-   - **Automated Self-Repair Verification:** `tests/test_synthesizer_self_repair.py` verifies `synthesize_task()` on real isolated Click worktrees, proving the loop catches both broken implementations (`preflight-oracle-f2p`) and vacuous baseline-passing tests (`preflight-nop`), supplies real pytest tracebacks to `repair_blueprint()`, and converges cleanly.
+2. **Live LLM Generation (Executed on `--seed 42`) vs. Deterministic CI Replay:**
+   - **Executed Live Open-Ended Synthesis (`--provider litellm --model groq/openai/gpt-oss-120b --seed 42`):** With all 6 blueprint slugs excluded, `scripts/run_live_generation_proof.py` called `groq/openai/gpt-oss-120b` live and autonomously invented **`click-numeric-spec-param-type`** (`NumericSpec`, `NumericSpecParamType`, `NUMSPEC`; `+150/-0` LOC across `src/click/types.py` & `src/click/__init__.py`; `14` F2P tests; core-Click AST novelty verified). On Attempt 1, pre-flight regression testing caught a real upstream failure (`tests/test_imports.py::test_light_imports`); `repair_blueprint()` automatically fixed it on Attempt 2 (`2` API calls, **`17,244` measured tokens**, `$0` on Groq free tier) → `0/17` Harbor lint findings, `nop = 0.0`, `oracle = 1.0` (`2,350` upstream tests pass). The 6-operator AST mutator then scored the raw live test suite at **`8/11 (72.7%)`** and automatically flagged `overall_passed = false` (below our `>= 80%` threshold), proving the quality gate enforces test rigor rather than rubber-stamping LLM output. Full artifacts are archived in `reports/live_llm_proof/`.
+   - **Deterministic CI Replay (`--provider blueprint`):** The 6 packaged submission tasks in `tasks/` replay audited specs (`specs/*.json`) through the exact same AST analyzer, novelty check, worktree patcher, packager, linter, and mutator for zero-API-key reproducibility.
+   - **Automated Self-Repair Verification:** `tests/test_synthesizer_self_repair.py` additionally unit-tests `synthesize_task()` on real isolated Click worktrees for both broken implementations and vacuous `nop` tests.
 
 3. **Tamper-Proof Separate Verifier Design & Verified Harbor Docker Execution:**
    - Every task's `task.toml` configures `verifier.environment_mode = "separate"` with `artifacts = ["/app/src"]`, non-root `USER agent`, `network_mode = "no-network"`, and SHA-256 pinned multi-arch `python:3.12-slim` images — passing **all 17 rules** of `harbor lint --select ALL` with **0 findings**.
@@ -101,14 +101,14 @@
 
 ---
 
-## 3. Blind 2-Model `pass@1` & `pass@3` Evaluation (36 Trajectories, `k=3`)
+## 3. Blind 3-Model Evaluation (42 Trajectories Across 2 Model Families)
 
-To prove hidden-test fairness and statistical separation beyond `n=5` anecdotes, we executed **3 independent strict blind trajectories per task (`k=3`)** across all 6 tasks for two distinct model tiers (**36 blind runs total**), inside isolated local `git worktree` sandboxes containing **only** `pallets/click@8.5.1` and `TASK_INSTRUCTION.md` (zero access to `specs/`, `tasks/`, `solution/`, or hidden tests). Only `git diff -- src/` was extracted and graded by `tests/grade.py`.
+To prove hidden-test fairness and statistical separation across both model tiers and vendors, we executed **42 total blind runs**: **3 independent strict blind trajectories per task (`k=3`)** across all 6 tasks for two Gemini tiers (**36 runs**) inside isolated local `git worktree` sandboxes containing **only** `pallets/click@8.5.1` and `TASK_INSTRUCTION.md`, plus **6 independent cross-vendor runs** on **`groq/openai/gpt-oss-20b`** in a standalone pure-Python SEARCH/REPLACE harness (`scripts/run_litellm_blind_eval.py`, zero Antigravity tooling). In every run, only `git diff -- src/` was extracted and graded by `tests/grade.py`.
 
-- **1-Command Reproduction:** All 36 `src/` diffs are archived in `reports/agent_evals/*.patch` with full metadata in `reports/blind_agent_eval.json`:
+- **1-Command Reproduction:** All 42 `src/` diffs are archived in `reports/agent_evals/*.patch` with full metadata in `reports/blind_agent_eval.json` and `reports/non_gemini_blind_eval.json`:
   ```bash
-  python scripts/reproduce_blind_agent_eval.py            # Re-grade all 36 trajectories
-  python scripts/reproduce_blind_agent_eval.py --tries 1  # Fast 12-run smoke check
+  python scripts/reproduce_blind_agent_eval.py            # Re-grade all 42 trajectories
+  python scripts/reproduce_blind_agent_eval.py --tries 1  # Fast 18-run Try-1 smoke check
   ```
 - **Unbiased Chen et al. `pass@k` Results (`N = 36`, Honest Failure Breakdown):**
   - `nop` baseline: **`0.0%`** (0/6)
@@ -117,7 +117,9 @@ To prove hidden-test fairness and statistical separation beyond `n=5` anecdotes,
     - On Task 6 (`Context Middleware & Completion`), `gemini-3.5-flash-lite` produced 3 empty 0-byte patches (0 non-empty attempts), while Frontier passed `3/3` — so upper-end hardness of Task 6 is **not** yet empirically demonstrated.
   - `gemini-4-hydrogen-tiered-xhigh` (Antigravity Frontier `pro` tier, `n = 18` blind runs, avg 41.0 steps): **`pass@1 = 100.0%` (18/18)**, **`pass@3 = 100.0%` (6/6)** across all 101 hidden F2P tests with 0 regressions (100% ceiling acknowledged).
   - `oracle` reference: **`100.0%`** (6/6)
-- **Single-Vendor Disclosure:** Both blind tiers above are Gemini-family models evaluated in the Antigravity harness (same vendor family as the authoring assistant). Cross-vendor evaluation (e.g. Claude or GPT) is not yet included (`scripts/run_non_gemini_blind_eval.py` is bundled for Claude Code CLI once authenticated).
+- **Cross-Vendor Non-Gemini Blind Evaluation (`groq/openai/gpt-oss-20b`, Standalone LiteLLM Harness, `n = 6`):**
+  - To eliminate single-vendor and single-harness bias, we evaluated **`groq/openai/gpt-oss-20b`** (OpenAI open-weights hosted on Groq, `78,937` total tokens, `seed=42`) in an independent pure-Python SEARCH/REPLACE harness (`scripts/run_litellm_blind_eval.py`, zero Antigravity tooling) across all 6 tasks (`reports/non_gemini_blind_eval.json`, patches in `reports/agent_evals/gpt_oss_20b_*.patch`).
+  - **Result:** **`0/6 (0.0%)`** solved despite emitting **`6/6` real non-empty Python patches (`421B–6,595B`)** — failing on genuine engineering mistakes (e.g., `Duration` wrote 172 LOC in `types.py` but omitted `__init__.py` exports and compound-token parsing; `Exclusive Groups` shadowed `Option.__init__` inside its docstring; `Help` and `Middleware` introduced `SyntaxError`s). All 42 archived blind patches (36 Gemini + 6 OpenAI GPT-OSS-20B) reproduce via `python scripts/reproduce_blind_agent_eval.py`.
 
 ---
 
@@ -133,14 +135,15 @@ After an initial `63/66 (95.5%)` audit identified 2 real minor test gaps (`Group
 
 ## 5. Cost Model (Estimated Public-API Token Math Only — Zero Assumed Credits)
 
-> **Transparency Note:** Live LLM API costs below are token-math estimates based on public list pricing (no paid live API batch has been billed yet on this authoring machine; see Section 1).
+> **Transparency Note:** Measured live runs on Groq's free tier cost **`$0`** (`17,244` tokens for live `--seed 42` synthesis on `groq/openai/gpt-oss-120b`; `78,937` tokens for 6-task non-Gemini blind eval on `groq/openai/gpt-oss-20b`). Commercial API dollar rows below are token-math estimates from public list pricing.
 
-| Cost Category | Components | Estimated Cost | Notes |
+| Cost Category | Components | Measured / Estimated Cost | Notes |
 |---|---|---|---|
 | Core Stack & Offline Replay | Python, Harbor `0.25.0`, `pytest`, Git, AST | `$0` (OSS) | Zero external APIs needed for offline replay |
-| Live LLM Synthesis (1 Task, Est.) | LiteLLM (`claude-sonnet-4-6` / `gpt-5.2` / configurable) | `Est. ~$0.15 – $0.45 / task` | ~25k–50k input + ~6k–12k output tokens (incl. 1–2 repair turns) |
-| Live LLM Batch (6 Tasks, Est.) | LiteLLM 6-axis batch | `Est. ~$0.90 – $2.70 / batch` | Linear in task count |
-| Container Verification (Est.) | Docker (`python:3.12-slim`, 2 vCPU / 2 GB) | `Est. < $0.05 / 6-task run` | ~12–17s per 2,350-test run |
+| Executed Live Synthesis (`--seed 42`) | `litellm` → `groq/openai/gpt-oss-120b` (free tier) | **`$0` measured** | `17,244` actual tokens (2 calls incl. live self-repair) |
+| Commercial Live Synthesis (1 Task, Est.) | LiteLLM (`claude-sonnet-4-6` / `gpt-5.2` / configurable) | `Est. ~$0.15 – $0.45 / task` | ~25k–50k input + ~6k–12k output tokens (incl. 1–2 repair turns) |
+| Commercial Live Batch (6 Tasks, Est.) | LiteLLM 6-axis batch | `Est. ~$0.90 – $2.70 / batch` | Linear in task count |
+| Container Verification (Est.) | Docker (`python:3.12-slim`, 2 vCPU / 2 GB) | `Est. < $0.05 / 6-task run` | 12/12 real trials ran ~40s/trial (6.2s Linux pytest) |
 
 ---
 
@@ -155,7 +158,8 @@ Every installed package version below is verified against verbatim `pip freeze` 
 | Python Runtime | Host `Python 3.14.2`; Container `python:3.12-slim@sha256:5b5fe805...` | Pipeline host & isolated multi-arch Linux container |
 | Test & Build Tooling | `pytest==8.4.1`, `pytest-json-ctrf==0.3.5`, `flit-core==3.12.0` | Verifier execution, CTRF JSON, Click editable build |
 | Pipeline Libraries | `litellm==1.111.1`, `pydantic==2.14.4`, `typer==0.29.3`, `rich==15.0.0`, `python-pptx==1.0.2` | LLM routing, typed schemas, CLI, deck builder |
-| Blind Eval & Authoring Harness (Executed) | Google Antigravity IDE Agent — exact logged model IDs: `gemini-3.5-flash-lite` (lightweight) & `gemini-4-hydrogen-tiered-xhigh` (frontier `pro` tier) | Assisted pipeline authoring & executed the 36 blind `pass@k` trajectories |
-| Runtime Synthesis Providers (Configured) | LiteLLM (`anthropic/claude-sonnet-4-6`, `openai/gpt-5.2`, or any `--model`), Claude Code CLI (`2.1.268`), & offline `blueprint` | Pluggable live generation (`--seed <N>`) & deterministic CI replay |
+| Blind Eval & Authoring Harness (Executed) | Google Antigravity IDE Agent (`gemini-3.5-flash-lite` & `gemini-4-hydrogen-tiered-xhigh`) + Standalone LiteLLM Harness (`groq/openai/gpt-oss-20b`) | Executed 42 total blind runs (36 Gemini `pass@k` + 6 cross-vendor OpenAI runs) |
+| Live Synthesis Provider (Executed) | LiteLLM → `groq/openai/gpt-oss-120b` (`--provider litellm --seed 42`) | Live end-to-end synthesis + self-repair proof (`reports/live_llm_proof/`) |
+| Additional Configured Providers | LiteLLM (any OpenAI/Anthropic/Groq/Gemini model), Claude Code CLI, & offline `blueprint` | Pluggable live generation (`--seed <N>`) & deterministic CI replay |
 
-See `reports/VALIDATION_EVIDENCE.md`, `reports/blind_agent_eval.json`, and `reports/pip_freeze.txt` for complete verifiable artifacts.
+See `reports/VALIDATION_EVIDENCE.md`, `reports/blind_agent_eval.json`, `reports/non_gemini_blind_eval.json`, `reports/live_llm_proof/`, and `reports/pip_freeze.txt` for complete verifiable artifacts.

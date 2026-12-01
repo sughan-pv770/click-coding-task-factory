@@ -13,6 +13,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any
@@ -47,10 +48,18 @@ def _build_generation_prompt(
     for rel_path in axis.target_modules:
         full = repo_dir / rel_path
         if full.is_file():
-            content = full.read_text(encoding="utf-8", errors="replace")
-            snippets.append(f"### {rel_path} (first 200 lines)\n```python\n" + "\n".join(content.splitlines()[:200]) + "\n```")
+            lines = full.read_text(encoding="utf-8", errors="replace").splitlines()
+            if len(lines) <= 180:
+                snippets.append(f"### {rel_path} (full file, {len(lines)} lines)\n```python\n" + "\n".join(lines) + "\n```")
+            else:
+                head = "\n".join(lines[:60])
+                tail = "\n".join(lines[-100:])
+                snippets.append(
+                    f"### {rel_path} (lines 1-60 & last 100 lines of {len(lines)})\n```python\n"
+                    f"{head}\n\n# ... ({len(lines) - 160} lines omitted) ...\n\n{tail}\n```"
+                )
 
-    inventory_summary = json.dumps(baseline.module_inventory, indent=2)[:4000]
+    inventory_summary = json.dumps(baseline.module_inventory, indent=2)[:2000]
     seed_line = (
         f"- Generation seed: `{seed}` (propose a fresh, distinct feature concept for this seed; "
         "do NOT repeat previously generated slugs or third-party cliché rewrites)\n"
@@ -68,18 +77,19 @@ def _build_generation_prompt(
         f"- Required interactions: {', '.join(axis.interaction_requirements)}\n"
         f"- Avoid: {', '.join(axis.anti_patterns)}\n"
         f"{seed_line}"
-        f"- Already generated slugs (must be completely different): {existing_slugs}\n\n"
+        f"- Already generated slugs (you MUST invent a completely different feature & slug): {existing_slugs}\n\n"
         "## Strict Requirements\n"
         "1. Must be a NEW feature or behavior extension absent from core `pallets/click` — NEVER a bug fix.\n"
-        "2. Must NOT already exist upstream at the base commit.\n"
-        "3. Must preserve 100% of existing upstream Click tests (including test_info_dict.py!).\n"
-        "4. `instruction_md` must be crystal-clear, black-box, self-contained, pin down every exact class/parameter/exception name and edge case tested, and MUST NOT leak solution code or test code.\n"
-        "5. `test_code` must be a comprehensive pytest module (12–20 tests) where every test FAILS on unmodified base_commit and PASSES with the edits.\n"
-        "6. Do NOT import newly added top-level symbols at module import time in `test_code`; access them inside test functions so every test is individually collected and fails on nop.\n\n"
-        f"## Repository AST Inventory\n```json\n{inventory_summary}\n```\n\n"
+        "2. Must NOT already exist upstream at the base commit (`novelty_symbols` must list the exact new class/function/constant names).\n"
+        "3. Must preserve 100% of existing upstream Click tests (including `test_info_dict.py` and `test_imports.py` — do NOT add heavy top-level stdlib imports at module import time in `src/click/types.py` if not already imported, or keep imports lightweight like `re`/`math`!).\n"
+        "4. `edits`: Each edit has `{\"path\", \"action\", \"target\", \"replacement\"}`. `action` MUST be `\"replace\"`, `\"append\"`, or `\"create\"`. For `\"replace\"`, `target` MUST match an EXACT verbatim substring appearing ONCE in the shown snippet. For adding a new class/constant at the end of a module (like `src/click/types.py`), `\"action\": \"append\"` (with `\"target\": null`) is clean and reliable.\n"
+        "5. `instruction_md` must be crystal-clear, black-box, self-contained, pin down every exact class/parameter/exception name and edge case tested, and MUST NOT leak solution code or test code.\n"
+        "6. `test_file_name` MUST match `test_feature_<snake_case>.py`.\n"
+        "7. `test_code` must be a comprehensive pytest module (10–16 tests) where EVERY test FAILS on unmodified base_commit and PASSES with the edits. Do NOT import newly added top-level symbols at module import time in `test_code`; access them inside test functions (e.g. `click.MyNewType`) so every test is individually collected and fails cleanly on nop.\n\n"
+        f"## Repository AST Inventory (excerpt)\n```json\n{inventory_summary}\n```\n\n"
         + "\n\n".join(snippets)
         + "\n\nReturn ONLY a single valid JSON object matching the FeatureBlueprint schema with keys:\n"
-        '{"slug", "title", "variation_axis", "subsystem", "difficulty", "summary", "tags", '
+        '{"slug", "title", "variation_axis", "subsystem", "difficulty" ("easy"|"medium"|"hard"), "summary", "tags", '
         '"target_files", "novelty_symbols", "instruction_md", "edits": [{"path", "action", "target", "replacement"}], '
         '"test_file_name", "test_code", "regression_focus_files"}'
     )
@@ -92,12 +102,13 @@ def _build_repair_prompt(
 ) -> str:
     return (
         f"The synthesized feature task `{blueprint.slug}` failed automated verification during `{failure_phase}`.\n\n"
-        f"## Diagnostics\n```\n{diagnostics[-5000:]}\n```\n\n"
+        f"## Diagnostics (read EVERY line of this error carefully)\n```\n{diagnostics[-5000:]}\n```\n\n"
         f"## Current Blueprint JSON\n```json\n{blueprint.model_dump_json(indent=2)}\n```\n\n"
-        "Fix the `edits`, `test_code`, or `instruction_md` so that:\n"
-        "- All `fail_to_pass` tests FAIL on unmodified base_commit.\n"
-        "- All `fail_to_pass` tests PASS when `edits` are applied.\n"
-        "- ZERO upstream regression tests fail.\n"
+        "Fix the root cause in `edits`, `test_code`, or `instruction_md` so that:\n"
+        "- Zero ImportError / SyntaxError / AttributeError in any Click module (in `src/click/__init__.py`, ONLY export your new symbols from `.types` / `.core` / `.exceptions` — do NOT import internal helpers like `convert_type` from `.core`).\n"
+        "- All `fail_to_pass` tests FAIL on unmodified base_commit (`nop`).\n"
+        "- All `fail_to_pass` tests PASS when `edits` are applied (`oracle`).\n"
+        "- ZERO upstream Click regression tests fail.\n"
         "Return ONLY the corrected complete FeatureBlueprint JSON object."
     )
 
@@ -140,10 +151,15 @@ class LiteLLMProvider(TaskSynthesisProvider):
             "TASK_FACTORY_MODEL", "anthropic/claude-sonnet-4-6"
         )
         self.seed = seed
+        self.api_calls: int = 0
+        self.prompt_tokens: int = 0
+        self.completion_tokens: int = 0
+        self.total_tokens: int = 0
 
     def _complete_json(self, prompt: str) -> dict[str, Any]:
         import litellm
 
+        litellm.suppress_debug_info = True
         kwargs: dict[str, Any] = {
             "model": self.model_name,
             "messages": [
@@ -151,19 +167,50 @@ class LiteLLMProvider(TaskSynthesisProvider):
                     "role": "system",
                     "content": (
                         "You are an automated benchmark task factory. Output ONLY valid JSON "
-                        "matching the requested schema."
+                        "matching the requested schema with no surrounding commentary."
                     ),
                 },
                 {"role": "user", "content": prompt},
             ],
             "temperature": 0.2 if self.seed is None else 0.4,
-            "max_tokens": 8192,
+            "max_tokens": 16384,
         }
         if self.seed is not None:
             kwargs["seed"] = self.seed
-        resp = litellm.completion(**kwargs)
+
+        last_err: Exception | None = None
+        resp = None
+        for retry in range(4):
+            try:
+                resp = litellm.completion(**kwargs)
+                break
+            except Exception as exc:
+                last_err = exc
+                if "RateLimit" in type(exc).__name__ or "429" in str(exc):
+                    time.sleep(15 * (retry + 1))
+                    continue
+                raise
+        if resp is None:
+            assert last_err is not None
+            raise last_err
+
+        self.api_calls += 1
+        usage = getattr(resp, "usage", None)
+        if usage is not None:
+            self.prompt_tokens += int(getattr(usage, "prompt_tokens", 0) or 0)
+            self.completion_tokens += int(getattr(usage, "completion_tokens", 0) or 0)
+            self.total_tokens += int(getattr(usage, "total_tokens", 0) or 0)
+
         content = resp.choices[0].message.content or ""
         return _extract_json_block(content)
+
+    def _normalize_blueprint_dict(self, data: dict[str, Any], axis_id: str | None = None) -> dict[str, Any]:
+        if axis_id:
+            data.setdefault("variation_axis", axis_id)
+        diff_map = {"intermediate": "medium", "moderate": "medium", "simple": "easy", "complex": "hard", "advanced": "hard"}
+        raw_diff = str(data.get("difficulty", "medium")).strip().lower()
+        data["difficulty"] = diff_map.get(raw_diff, raw_diff if raw_diff in ("easy", "medium", "hard") else "medium")
+        return data
 
     def synthesize_for_axis(
         self,
@@ -175,8 +222,7 @@ class LiteLLMProvider(TaskSynthesisProvider):
         prompt = _build_generation_prompt(
             axis, baseline, existing_slugs, repo_dir, seed=self.seed
         )
-        data = self._complete_json(prompt)
-        data.setdefault("variation_axis", axis.axis_id)
+        data = self._normalize_blueprint_dict(self._complete_json(prompt), axis.axis_id)
         return FeatureBlueprint.model_validate(data)
 
     def repair_blueprint(
@@ -186,7 +232,7 @@ class LiteLLMProvider(TaskSynthesisProvider):
         diagnostics: str,
     ) -> FeatureBlueprint:
         prompt = _build_repair_prompt(blueprint, failure_phase, diagnostics)
-        data = self._complete_json(prompt)
+        data = self._normalize_blueprint_dict(self._complete_json(prompt), blueprint.variation_axis)
         return FeatureBlueprint.model_validate(data)
 
 
@@ -280,6 +326,8 @@ def has_llm_api_key() -> bool:
             "OPENAI_API_KEY",
             "GEMINI_API_KEY",
             "OPENROUTER_API_KEY",
+            "GITHUB_API_KEY",
+            "GROQ_API_KEY",
         )
     )
 

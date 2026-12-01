@@ -18,6 +18,8 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 from click_task_factory.config import RepoConfig
 from click_task_factory.llm_providers import resolve_provider
 from click_task_factory.mutator import run_mutation_suite_for_task
@@ -26,6 +28,8 @@ from click_task_factory.repo_analyzer import verify_baseline
 from click_task_factory.synthesizer import synthesize_task
 from click_task_factory.validator import validate_task
 from click_task_factory.variation import CLICK_VARIATION_AXES
+
+load_dotenv()
 
 
 def main() -> int:
@@ -49,8 +53,12 @@ def main() -> int:
     prov = resolve_provider(mode=args.provider, model=args.model, seed=args.seed)
     axis = CLICK_VARIATION_AXES[args.axis_index]
 
-    print(f"=== Live LLM Generation Proof: provider={prov.provider_name}, model={prov.model_name}, seed={args.seed} ===")
-    print(f"Target axis: {axis.axis_id} ({axis.label})")
+    print(f"=== Live LLM Generation Proof: provider={prov.provider_name}, model={prov.model_name}, seed={args.seed} ===", flush=True)
+    print(f"Target axis: {axis.axis_id} ({axis.label})", flush=True)
+
+    existing_slugs = sorted(
+        d.name for d in (root / "tasks").iterdir() if d.is_dir() and (d / "task.toml").is_file()
+    ) if (root / "tasks").is_dir() else []
 
     t0 = time.perf_counter()
     res = synthesize_task(
@@ -59,8 +67,8 @@ def main() -> int:
         cfg=cfg,
         baseline=baseline,
         provider=prov,
-        existing_slugs=[],
-        max_repair_attempts=3,
+        existing_slugs=existing_slugs,
+        max_repair_attempts=5,
     )
     synth_sec = round(time.perf_counter() - t0, 2)
     task_dir = package_harbor_task(res, tasks_out, cfg)
@@ -74,8 +82,13 @@ def main() -> int:
         "seed": args.seed,
         "axis_id": axis.axis_id,
         "slug": res.slug,
+        "title": res.title,
         "task_dir": str(task_dir.relative_to(root)),
         "synthesis_duration_sec": synth_sec,
+        "api_calls": getattr(prov, "api_calls", None),
+        "prompt_tokens": getattr(prov, "prompt_tokens", None),
+        "completion_tokens": getattr(prov, "completion_tokens", None),
+        "total_tokens": getattr(prov, "total_tokens", None),
         "attempts": [a.model_dump() for a in res.attempts],
         "novelty_verified": res.novelty_verified,
         "novelty_details": res.novelty_details,

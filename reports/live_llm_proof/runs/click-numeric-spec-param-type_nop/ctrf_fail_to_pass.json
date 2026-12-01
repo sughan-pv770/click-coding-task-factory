@@ -1,0 +1,188 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 14,
+            "passed": 0,
+            "failed": 14,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1796100429.1563776,
+            "stop": 1796100429.9263818
+        },
+        "tests": [
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_exact_number_parsing",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0013295999960973859,
+                "start": 1796100429.63464,
+                "stop": 1796100429.7952309,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py",
+                "trace": "..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:7: in test_exact_number_parsing\n    spec = click.NUMSPEC.convert(\"42\", None, None)\n           ^^^^^^^^^^^^^\nsrc\\click\\__init__.py:144: in __getattr__\n    raise AttributeError(name)\nE   AttributeError: NUMSPEC",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_range_dash_parsing",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0013962999801151454,
+                "start": 1796100429.7956908,
+                "stop": 1796100429.8037689,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py",
+                "trace": "..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:15: in test_range_dash_parsing\n    spec = click.NUMSPEC.convert(\"10-20\", None, None)\n           ^^^^^^^^^^^^^\nsrc\\click\\__init__.py:144: in __getattr__\n    raise AttributeError(name)\nE   AttributeError: NUMSPEC",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_range_tilde_parsing",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0010151999886147678,
+                "start": 1796100429.8042514,
+                "stop": 1796100429.81459,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py",
+                "trace": "..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:24: in test_range_tilde_parsing\n    spec = click.NUMSPEC.convert(\"5~15\", None, None)\n           ^^^^^^^^^^^^^\nsrc\\click\\__init__.py:144: in __getattr__\n    raise AttributeError(name)\nE   AttributeError: NUMSPEC",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_ge_parsing",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0012408000184223056,
+                "start": 1796100429.815068,
+                "stop": 1796100429.8237233,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py",
+                "trace": "..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:29: in test_ge_parsing\n    spec = click.NUMSPEC.convert(\">=5\", None, None)\n           ^^^^^^^^^^^^^\nsrc\\click\\__init__.py:144: in __getattr__\n    raise AttributeError(name)\nE   AttributeError: NUMSPEC",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_gt_parsing",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0011786000395659357,
+                "start": 1796100429.8242514,
+                "stop": 1796100429.8330424,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py",
+                "trace": "..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:37: in test_gt_parsing\n    spec = click.NUMSPEC.convert(\">5\", None, None)\n           ^^^^^^^^^^^^^\nsrc\\click\\__init__.py:144: in __getattr__\n    raise AttributeError(name)\nE   AttributeError: NUMSPEC",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_le_parsing",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0013079000054858625,
+                "start": 1796100429.8334765,
+                "stop": 1796100429.8411956,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py",
+                "trace": "..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:45: in test_le_parsing\n    spec = click.NUMSPEC.convert(\"<=10\", None, None)\n           ^^^^^^^^^^^^^\nsrc\\click\\__init__.py:144: in __getattr__\n    raise AttributeError(name)\nE   AttributeError: NUMSPEC",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_lt_parsing",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0009219999774359167,
+                "start": 1796100429.841576,
+                "stop": 1796100429.8488452,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py",
+                "trace": "..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:53: in test_lt_parsing\n    spec = click.NUMSPEC.convert(\"<10\", None, None)\n           ^^^^^^^^^^^^^\nsrc\\click\\__init__.py:144: in __getattr__\n    raise AttributeError(name)\nE   AttributeError: NUMSPEC",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_invalid_spec_raises",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.002251900004921481,
+                "start": 1796100429.8538053,
+                "stop": 1796100429.864255,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py",
+                "trace": "..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:61: in test_invalid_spec_raises\n    click.NUMSPEC.convert(\"not-a-range\", None, None)\n    ^^^^^^^^^^^^^\nsrc\\click\\__init__.py:144: in __getattr__\n    raise AttributeError(name)\nE   AttributeError: NUMSPEC",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_passthrough_of_numeric_spec_instance",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.001187799993203953,
+                "start": 1796100429.864822,
+                "stop": 1796100429.8750901,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py",
+                "trace": "..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:65: in test_passthrough_of_numeric_spec_instance\n    original = click.NumericSpec(lower=1, upper=2)\n               ^^^^^^^^^^^^^^^^^\nsrc\\click\\__init__.py:144: in __getattr__\n    raise AttributeError(name)\nE   AttributeError: NumericSpec",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_contains_and_clamp_methods",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0009458999847993255,
+                "start": 1796100429.8755567,
+                "stop": 1796100429.88354,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py",
+                "trace": "..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:71: in test_contains_and_clamp_methods\n    spec = click.NUMSPEC.convert(\"5-10\", None, None)\n           ^^^^^^^^^^^^^\nsrc\\click\\__init__.py:144: in __getattr__\n    raise AttributeError(name)\nE   AttributeError: NUMSPEC",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_to_info_dict_reflects_clamp_flag",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.002875700010918081,
+                "start": 1796100429.8839176,
+                "stop": 1796100429.8952825,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py",
+                "trace": "..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:80: in test_to_info_dict_reflects_clamp_flag\n    pt = click.NumericSpecParamType(clamp=True)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\click\\__init__.py:144: in __getattr__\n    raise AttributeError(name)\nE   AttributeError: NumericSpecParamType",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_exported_symbols_are_accessible",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.002614199969684705,
+                "start": 1796100429.8960187,
+                "stop": 1796100429.9053133,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py",
+                "trace": "..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:87: in test_exported_symbols_are_accessible\n    assert hasattr(click, \"NumericSpec\")\nE   AssertionError: assert False\nE    +  where False = hasattr(click, 'NumericSpec')",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_whitespace_is_ignored",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.001381399983074516,
+                "start": 1796100429.9057834,
+                "stop": 1796100429.9169145,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py",
+                "trace": "..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:93: in test_whitespace_is_ignored\n    spec = click.NUMSPEC.convert(\"  3  -  7  \", None, None)\n           ^^^^^^^^^^^^^\nsrc\\click\\__init__.py:144: in __getattr__\n    raise AttributeError(name)\nE   AttributeError: NUMSPEC",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "reports/live_llm_proof/tasks/click-numeric-spec-param-type/tests/test_feature_numeric_spec_param_type.py::test_range_lower_greater_than_upper_fails",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0011149000201839954,
+                "start": 1796100429.91739,
+                "stop": 1796100429.9260044,
+                "retries": 0,
+                "file_path": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py",
+                "trace": "..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:99: in test_range_lower_greater_than_upper_fails\n    click.NUMSPEC.convert(\"20-10\", None, None)\n    ^^^^^^^^^^^^^\nsrc\\click\\__init__.py:144: in __getattr__\n    raise AttributeError(name)\nE   AttributeError: NUMSPEC",
+                "message": "The test failed in the call phase"
+            }
+        ]
+    }
+}

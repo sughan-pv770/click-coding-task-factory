@@ -1,0 +1,60 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..a167a1d 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2206,8 +2206,53 @@ def _check_iter(value: cabc.Iterable[V]) -> cabc.Iterator[V]:
+     return iter(value)
+ 
+ 
+-class Parameter(ABC):
+-    r"""A parameter to a command comes in two versions: they are either
++<<<SEARCH>>>
++    class Parameter(ABC):
++<<<SEARCH>>>
++    :class:`Option`\s or :class:`Argument`\s.  Other subclasses are currently
++<<<SEARCH>>>
++    not supported by design as some of the internals for parsing are
++<<<SEARCH>>>
++    intentionally not finalized.
++<<<SEARCH>>>
++    Some settings are supported by both options and arguments.
++<<<SEARCH>>>
++    :param param_decls: the parameter declarations for this option or
++<<<SEARCH>>>
++    argument.  This is a list of flags or argument
++<<<SEARCH>>>
++    names.
++<<<SEARCH>>>
++    :param type: the type that should be used.  Either a :class:`ParamType`
++<<<SEARCH>>>
++    or a Python type.  The latter is converted into the former
++<<<SEARCH>>>
++    automatically if supported.
++<<<SEARCH>>>
++    :param required: controls if this is optional or not.
++<<<SEARCH>>>
++    :param default: the default value if omitted.  This can also be a callable,
++<<<SEARCH>>>
++    in which case it's invoked when the default is needed
++<<<SEARCH>>>
++    without any arguments.
++<<<SEARCH>>>
++    :param callback: A function to further process or validate the value
++<<<SEARCH>>>
++    after type conversion. It is called as ``f(ctx, param, value)``
++<<<SEARCH>>>
++    and must return the value. It is called for all sources,
++<<<SEARCH>>>
++    including prompts.
++<<<SEARCH>>>
++    :param nargs: the number of arguments to match.  If not ``1`` the return
++<<<SEARCH>>>
++    value is a tuple instead of single value.  The default
++<<<SEARCH>>>
++    for 1
++<<<SEARCH>>>
++    ... (continue lines as needed) ... 
++        r"""A parameter to a command comes in two versions: they are either
+     :class:`Option`\s or :class:`Argument`\s.  Other subclasses are currently
+     not supported by design as some of the internals for parsing are
+     intentionally not finalized.

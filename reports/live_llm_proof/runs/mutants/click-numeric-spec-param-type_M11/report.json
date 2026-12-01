@@ -1,0 +1,51 @@
+{
+  "reward": 0.0,
+  "fail_to_pass": {
+    "passed": 14,
+    "total": 14,
+    "details": {
+      "test_feature_numeric_spec_param_type.py::test_contains_and_clamp_methods": "passed",
+      "test_feature_numeric_spec_param_type.py::test_exact_number_parsing": "passed",
+      "test_feature_numeric_spec_param_type.py::test_exported_symbols_are_accessible": "passed",
+      "test_feature_numeric_spec_param_type.py::test_ge_parsing": "passed",
+      "test_feature_numeric_spec_param_type.py::test_gt_parsing": "passed",
+      "test_feature_numeric_spec_param_type.py::test_invalid_spec_raises": "passed",
+      "test_feature_numeric_spec_param_type.py::test_le_parsing": "passed",
+      "test_feature_numeric_spec_param_type.py::test_lt_parsing": "passed",
+      "test_feature_numeric_spec_param_type.py::test_passthrough_of_numeric_spec_instance": "passed",
+      "test_feature_numeric_spec_param_type.py::test_range_dash_parsing": "passed",
+      "test_feature_numeric_spec_param_type.py::test_range_lower_greater_than_upper_fails": "passed",
+      "test_feature_numeric_spec_param_type.py::test_range_tilde_parsing": "passed",
+      "test_feature_numeric_spec_param_type.py::test_to_info_dict_reflects_clamp_flag": "passed",
+      "test_feature_numeric_spec_param_type.py::test_whitespace_is_ignored": "passed"
+    }
+  },
+  "pass_to_pass": {
+    "passed": 158,
+    "total": 160,
+    "suite_total_observed": 2459,
+    "suite_failed_tests": [
+      "tests/test_basic.py::test_file_lazy_mode",
+      "tests/test_exceptions/test_FileError.py::test_file_error_surrogates",
+      "tests/test_options.py::test_dual_options_custom_type_sentinel_flag_value[args6-Usage: main //[OPTIONS//]//nTry 'main --help' for help.//n//nError: Invalid value for '-c' / '--config': File 'random-file.conf' does not exist.//n-sentinel0]",
+      "tests/test_options.py::test_dual_options_custom_type_sentinel_flag_value[args6-Usage: main //[OPTIONS//]//nTry 'main --help' for help.//n//nError: Invalid value for '-c' / '--config': File 'random-file.conf' does not exist.//n-EnumSentinel.FALSY_SENTINEL]",
+      "tests/test_options.py::test_dual_options_custom_type_sentinel_flag_value[args7-Usage: main //[OPTIONS//]//nTry 'main --help' for help.//n//nError: Invalid value for '-c' / '--config': File '--no-config' does not exist.//n-sentinel0]",
+      "tests/test_options.py::test_dual_options_custom_type_sentinel_flag_value[args7-Usage: main //[OPTIONS//]//nTry 'main --help' for help.//n//nError: Invalid value for '-c' / '--config': File '--no-config' does not exist.//n-EnumSentinel.FALSY_SENTINEL]",
+      "tests/test_options.py::test_dual_options_custom_type_sentinel_flag_value[args8-Usage: main //[OPTIONS//]//nTry 'main --help' for help.//n//nError: Invalid value for '-c' / '--config': File '--no-config' does not exist.//n-sentinel0]",
+      "tests/test_options.py::test_dual_options_custom_type_sentinel_flag_value[args8-Usage: main //[OPTIONS//]//nTry 'main --help' for help.//n//nError: Invalid value for '-c' / '--config': File '--no-config' does not exist.//n-EnumSentinel.FALSY_SENTINEL]",
+      "tests/test_types/test_File.py::test_file_surrogates[type0]",
+      "tests/test_types/test_File.py::test_file_surrogates[type1]",
+      "tests/test_types/test_Path.py::test_path_surrogates",
+      "tests/test_utils/test_format_filename.py::test_filename_formatting"
+    ],
+    "missing_or_failed_declared": [
+      "tests/test_types/test_File.py::test_file_surrogates[type0]",
+      "tests/test_types/test_File.py::test_file_surrogates[type1]"
+    ],
+    "pytest_returncode": 1
+  },
+  "regression_failed": 12,
+  "f2p_pytest_returncode": 0,
+  "f2p_output_tail": "..............                                                           [100%]\n14 passed in 0.51s\n\n",
+  "p2p_output_tail": "_': No such file or directory\"\n____________________________ test_path_surrogates _____________________________\nC:\\Users\\sughan_7002\\AppData\\Local\\Temp\\ctf-eval-click-numeric-spec-param-type-zmhe2sjb\\app\\src\\click\\types.py:1177: in convert\n    st = os.stat(rv)\n         ^^^^^^^^^^^\nE   FileNotFoundError: [WinError 2] The system cannot find the file specified: '\\udcff'\n\nDuring handling of the above exception, another exception occurred:\nC:\\Users\\sughan_7002\\AppData\\Local\\Temp\\ctf-eval-click-numeric-spec-param-type-zmhe2sjb\\app\\tests\\test_types\\test_Path.py:97: in test_path_surrogates\n    type.convert(path, None, None)\nC:\\Users\\sughan_7002\\AppData\\Local\\Temp\\ctf-eval-click-numeric-spec-param-type-zmhe2sjb\\app\\src\\click\\types.py:1181: in convert\n    self.fail(\nC:\\Users\\sughan_7002\\AppData\\Local\\Temp\\ctf-eval-click-numeric-spec-param-type-zmhe2sjb\\app\\src\\click\\types.py:222: in fail\n    raise BadParameter(message, ctx=ctx, param=param)\nE   click.exceptions.BadParameter: Path '__BROKEN_REGRESSION__' does not exist.\n\nDuring handling of the above exception, another exception occurred:\nC:\\Users\\sughan_7002\\AppData\\Local\\Temp\\ctf-eval-click-numeric-spec-param-type-zmhe2sjb\\app\\tests\\test_types\\test_Path.py:96: in test_path_surrogates\n    with pytest.raises(click.BadParameter, match=\"'\ufffd' does not exist\"):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   AssertionError: Regex pattern did not match.\nE    Regex: \"'\ufffd' does not exist\"\nE    Input: \"Path '__BROKEN_REGRESSION__' does not exist.\"\n__________________________ test_filename_formatting ___________________________\ntests\\test_utils\\test_format_filename.py:5: in test_filename_formatting\n    assert click.format_filename(b\"foo.txt\") == \"foo.txt\"\nE   AssertionError: assert '__BROKEN_REGRESSION__' == 'foo.txt'\nE     \nE     - foo.txt\nE     + __BROKEN_REGRESSION__\n=========================== short test summary info ===========================\nFAILED tests/test_basic.py::test_file_lazy_mode - assert \"Invalid value for '...\nFAILED tests/test_exceptions/test_FileError.py::test_file_error_surrogates - ...\nFAILED tests/test_options.py::test_dual_options_custom_type_sentinel_flag_value[args6-Usage: main \\\\[OPTIONS\\\\]\\\\nTry 'main --help' for help.\\\\n\\\\nError: Invalid value for '-c' / '--config': File 'random-file.conf' does not exist.\\\\n-sentinel0]\nFAILED tests/test_options.py::test_dual_options_custom_type_sentinel_flag_value[args6-Usage: main \\\\[OPTIONS\\\\]\\\\nTry 'main --help' for help.\\\\n\\\\nError: Invalid value for '-c' / '--config': File 'random-file.conf' does not exist.\\\\n-EnumSentinel.FALSY_SENTINEL]\nFAILED tests/test_options.py::test_dual_options_custom_type_sentinel_flag_value[args7-Usage: main \\\\[OPTIONS\\\\]\\\\nTry 'main --help' for help.\\\\n\\\\nError: Invalid value for '-c' / '--config': File '--no-config' does not exist.\\\\n-sentinel0]\nFAILED tests/test_options.py::test_dual_options_custom_type_sentinel_flag_value[args7-Usage: main \\\\[OPTIONS\\\\]\\\\nTry 'main --help' for help.\\\\n\\\\nError: Invalid value for '-c' / '--config': File '--no-config' does not exist.\\\\n-EnumSentinel.FALSY_SENTINEL]\nFAILED tests/test_options.py::test_dual_options_custom_type_sentinel_flag_value[args8-Usage: main \\\\[OPTIONS\\\\]\\\\nTry 'main --help' for help.\\\\n\\\\nError: Invalid value for '-c' / '--config': File '--no-config' does not exist.\\\\n-sentinel0]\nFAILED tests/test_options.py::test_dual_options_custom_type_sentinel_flag_value[args8-Usage: main \\\\[OPTIONS\\\\]\\\\nTry 'main --help' for help.\\\\n\\\\nError: Invalid value for '-c' / '--config': File '--no-config' does not exist.\\\\n-EnumSentinel.FALSY_SENTINEL]\nFAILED tests/test_types/test_File.py::test_file_surrogates[type0] - Assertion...\nFAILED tests/test_types/test_File.py::test_file_surrogates[type1] - Assertion...\nFAILED tests/test_types/test_Path.py::test_path_surrogates - AssertionError: ...\nFAILED tests/test_utils/test_format_filename.py::test_filename_formatting - A...\n12 failed, 2338 passed, 108 skipped, 31000 deselected, 1 xfailed in 15.99s\n\n"
+}

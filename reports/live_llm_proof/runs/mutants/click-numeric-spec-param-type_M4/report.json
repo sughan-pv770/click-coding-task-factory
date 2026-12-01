@@ -1,0 +1,35 @@
+{
+  "reward": 0.785714,
+  "fail_to_pass": {
+    "passed": 11,
+    "total": 14,
+    "details": {
+      "test_feature_numeric_spec_param_type.py::test_contains_and_clamp_methods": "passed",
+      "test_feature_numeric_spec_param_type.py::test_exact_number_parsing": "failed",
+      "test_feature_numeric_spec_param_type.py::test_exported_symbols_are_accessible": "passed",
+      "test_feature_numeric_spec_param_type.py::test_ge_parsing": "failed",
+      "test_feature_numeric_spec_param_type.py::test_gt_parsing": "passed",
+      "test_feature_numeric_spec_param_type.py::test_invalid_spec_raises": "passed",
+      "test_feature_numeric_spec_param_type.py::test_le_parsing": "passed",
+      "test_feature_numeric_spec_param_type.py::test_lt_parsing": "passed",
+      "test_feature_numeric_spec_param_type.py::test_passthrough_of_numeric_spec_instance": "passed",
+      "test_feature_numeric_spec_param_type.py::test_range_dash_parsing": "failed",
+      "test_feature_numeric_spec_param_type.py::test_range_lower_greater_than_upper_fails": "passed",
+      "test_feature_numeric_spec_param_type.py::test_range_tilde_parsing": "passed",
+      "test_feature_numeric_spec_param_type.py::test_to_info_dict_reflects_clamp_flag": "passed",
+      "test_feature_numeric_spec_param_type.py::test_whitespace_is_ignored": "passed"
+    }
+  },
+  "pass_to_pass": {
+    "passed": 160,
+    "total": 160,
+    "suite_total_observed": 1570,
+    "suite_failed_tests": [],
+    "missing_or_failed_declared": [],
+    "pytest_returncode": 0
+  },
+  "regression_failed": 0,
+  "f2p_pytest_returncode": 1,
+  "f2p_output_tail": "FF.F..........                                                           [100%]\n================================== FAILURES ===================================\n__________________________ test_exact_number_parsing __________________________\n..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:10: in test_exact_number_parsing\n    assert spec.contains(42)\nE   assert False\nE    +  where False = contains(42)\nE    +    where contains = <click.types.NumericSpec object at 0x000001797ED47C00>.contains\n___________________________ test_range_dash_parsing ___________________________\n..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:17: in test_range_dash_parsing\n    assert spec.lower_inclusive and spec.upper_inclusive\nE   assert (False)\nE    +  where False = <click.types.NumericSpec object at 0x000001797F8D0DC0>.lower_inclusive\n_______________________________ test_ge_parsing _______________________________\n..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py:31: in test_ge_parsing\n    assert spec.lower_inclusive\nE   assert False\nE    +  where False = <click.types.NumericSpec object at 0x000001797ED44CC0>.lower_inclusive\n=========================== short test summary info ===========================\nFAILED ..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py::test_exact_number_parsing\nFAILED ..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py::test_range_dash_parsing\nFAILED ..\\..\\..\\..\\..\\OneDrive\\Desktop\\h2s\\reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type\\tests\\test_feature_numeric_spec_param_type.py::test_ge_parsing\n3 failed, 11 passed in 0.70s\n\n",
+  "p2p_output_tail": "........................................................................ [  4%]\n........................................................................ [  9%]\n........................................................................ [ 13%]\n........................x............................................... [ 18%]\n........................................................................ [ 22%]\n........................................................................ [ 27%]\n........................................................................ [ 32%]\n........................................................................ [ 36%]\n........................................................................ [ 41%]\n........................................................................ [ 45%]\n........................................................................ [ 50%]\n........................................................................ [ 55%]\n........................................................................ [ 59%]\n........................................................................ [ 64%]\n........................................................................ [ 68%]\n........................................................................ [ 73%]\n........................................................................ [ 77%]\n.......................................................ss............... [ 82%]\n...........ssss................................ssssssssssss............. [ 87%]\n.........ssssss......................................................... [ 91%]\n........................................................................ [ 96%]\n..................................ssss.ssssss.............               [100%]\n1535 passed, 34 skipped, 1 xfailed in 7.80s\n\n"
+}

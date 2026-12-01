@@ -10,7 +10,7 @@
 
 ## Overview
 
-`click-task-factory` is an automated, repeatable **Coding Task Factory** that ingests a pinned commit of `pallets/click`, analyzes its AST and baseline `pytest` suite, synthesizes **6 substantively distinct feature-development tasks** across orthogonal architectural axes (5 medium + 1 hard multi-subsystem task spanning Context lifecycle & Shell Completion), packages each task into a tamper-proof **Harbor v0.25.x** container specification, and runs multi-gate automated verification: **`harbor lint --select ALL`**, **Baseline (`nop` → `0.0`)**, **Oracle (`oracle` → `1.0`)**, a **6-operator AST Mutation Engine**, and a **36-trajectory blind 2-model `pass@1` / `pass@3` benchmark**.
+`click-task-factory` is an automated, repeatable **Coding Task Factory** that ingests a pinned commit of `pallets/click`, analyzes its AST and baseline `pytest` suite, synthesizes **6 substantively distinct feature-development tasks** across orthogonal architectural axes (5 medium + 1 hard multi-subsystem task spanning Context lifecycle & Shell Completion), packages each task into a tamper-proof **Harbor v0.25.x** container specification, and runs multi-gate automated verification: **`harbor lint --select ALL`**, **Baseline (`nop` → `0.0`)**, **Oracle (`oracle` → `1.0`)**, a **6-operator AST Mutation Engine (`65/66 = 98.5%`)**, and a **42-run cross-vendor blind evaluation (3 models across 2 families & 2 harnesses)**.
 
 ### Key Engineering Properties
 - **6 Orthogonal Click Axes (101 Hidden F2P Tests):** Covers option validation, custom `ParamType` grammar, group command aliases, help sections, interactive prompt retries, and a **Hard** multi-subsystem task (`click-context-middleware-and-completion` touching `core.py` + `shell_completion.py`).
@@ -21,11 +21,13 @@
 - **Strict Harbor v0.25.x Compliance (0/17 Lint Findings Across All 6 Tasks):** `schema_version = "1.4"`, `verifier.environment_mode = "separate"`, `artifacts = ["/app/src"]`, non-root `USER agent`, `no-network`, multi-arch SHA-256 `python:3.12-slim`, pinned `flit-core==3.12.0`, `pytest==8.4.1`, `pytest-json-ctrf==0.3.5`.
 - **Reconciled Regression Gate (`2,434` Linux Docker / `2,350` Windows Full Suite + `160` Declared P2P):** `pass_to_pass.json` lists `160` AST-verified OS-portable tests per task, AND `tests/grade.py` runs Click's entire upstream test suite (`2,434` passing tests inside Linux Docker in `6.2s`; `2,350` on Windows) — any failure in either forces `reward = 0.0`.
 - **Verified in Real Harbor Docker (`12/12` Container Trials, `0` Exceptions):** All 6 tasks passed `harbor lint --select ALL` (`0/17`), `harbor run -a nop` (`0.0`), and `harbor run -a oracle` (`1.0`) inside isolated Linux Docker containers (`Docker 28.1.1-1`, `harbor 0.25.0`), with verbatim `result.json`, `reward.txt`, `report.json`, and `/app/src` transfer manifests archived in [`reports/harbor_docker_logs/`](reports/harbor_docker_logs/).
-- **36-Run Blind `pass@1` / `pass@3` Benchmark (Reproducible in 1 Command):** 6 tasks × 3 attempts × 2 Gemini tiers (`instruction.md` only, `src/` diff only):
-  - `nop`: **`0.0%`**
-  - `gemini-3.5-flash-lite` (`n = 18`): **`7/9 (77.8%)` solved on non-empty runs** (`9/18` runs were 0-byte empty harness patches; `2` substantive code/regression failures on Task 3; overall `pass@1 = 38.9%`, `pass@3 = 66.7%`).
-  - `gemini-4-hydrogen-tiered-xhigh` (`n = 18`): **`18/18 (100.0%)`** (frontier ceiling acknowledged; upper-end hardness of Task 6 not yet demonstrated; both tiers are Gemini-family).
-  - Reproduce all 36 archived trajectories via `python scripts/reproduce_blind_agent_eval.py` (or `--tries 1` for fast 12-run check).
+- **Executed Live LLM Generation Proof (`--provider litellm --model groq/openai/gpt-oss-120b --seed 42`):** Autonomously invented **`click-numeric-spec-param-type`** (`+150/-0` LOC, `14` F2P tests, `17,244` measured tokens, `$0` Groq free tier). Real closed-loop self-repair caught & fixed a `tests/test_imports.py::test_light_imports` regression on Attempt 2 (`0/17` lint, `nop=0.0`, `oracle=1.0`), and our 6-op AST mutator scored it `8/11 (72.7%)`, flagging `overall_passed=false` (< 80% bar). Archived in [`reports/live_llm_proof/`](reports/live_llm_proof/).
+- **42-Run Cross-Vendor Blind Evaluation (3 Models, 2 Vendor Families, 2 Harnesses):**
+  - `nop`: **`0/6 (0.0%)`**
+  - `groq/openai/gpt-oss-20b` (OpenAI open-weights, non-Gemini, standalone SEARCH/REPLACE harness, `n = 6`, `78,937` tok): **`0/6 (0.0%)`** across **`6/6` real non-empty Python patches (`421B–6,595B`)** failing on real export/logic/syntax errors (`reports/non_gemini_blind_eval.json`).
+  - `gemini-3.5-flash-lite` (`n = 18`, Antigravity): **`7/9 (77.8%)` solved on non-empty runs** (`9/18` were 0-byte empty harness patches; `2` substantive code/regression failures on Task 3; overall `pass@1 = 38.9%`, `pass@3 = 66.7%`).
+  - `gemini-4-hydrogen-tiered-xhigh` (`n = 18`, Antigravity): **`18/18 (100.0%)`** (frontier ceiling acknowledged; upper-end hardness of Task 6 not yet demonstrated).
+  - Reproduce all 42 archived trajectories via `python scripts/reproduce_blind_agent_eval.py` (or `--tries 1` for fast 18-run check).
 - **6-Operator AST Mutation Engine (`65/66 = 98.5%` Killed) & Forensic Survivor Audit:** Closed both initial test gaps (`add_command` empty alias + `add_middleware` return value), leaving **0 real feature test gaps** and only 1 refactored upstream line (`T6 M9`, documented in `reports/mutation_report.json`); `6/6` regression mutants forced `reward = 0.0`.
 - **Verbatim Environment Proof:** Exact installed versions archived in `reports/pip_freeze.txt`.
 
@@ -41,10 +43,10 @@ Runs `harbor lint --select ALL`, `harbor run -a nop`, and `harbor run -a oracle`
 
 ### 2. Run Live Open-Ended LLM Task Generation (With Seed & Self-Repair)
 ```bash
-export ANTHROPIC_API_KEY="sk-ant-..."   # or OPENAI_API_KEY / GEMINI_API_KEY
+export GROQ_API_KEY="<your-groq-key>"   # or ANTHROPIC_API_KEY / OPENAI_API_KEY / GEMINI_API_KEY
+python scripts/run_live_generation_proof.py --provider litellm --model groq/openai/gpt-oss-120b --seed 42
+# Or full 6-task batch via CLI:
 click-task-factory pipeline --provider litellm --model anthropic/claude-sonnet-4-6 --seed 42
-# Or via Claude Code CLI:
-click-task-factory pipeline --provider claude-cli --seed 42
 ```
 
 ### 3. Reproduce All 6 Packaged Tasks + 6-Operator AST Mutator Offline
@@ -52,10 +54,10 @@ click-task-factory pipeline --provider claude-cli --seed 42
 click-task-factory pipeline --provider blueprint --mode auto
 ```
 
-### 4. Reproduce the 36-Run Blind `pass@k` Evaluation
+### 4. Reproduce the 42-Run Cross-Vendor Blind Evaluation
 ```bash
-python scripts/reproduce_blind_agent_eval.py            # All 36 archived trajectories
-python scripts/reproduce_blind_agent_eval.py --tries 1  # Fast 12-run Try-1 smoke check
+python scripts/reproduce_blind_agent_eval.py            # All 42 archived trajectories (36 Gemini + 6 GPT-OSS-20B)
+python scripts/reproduce_blind_agent_eval.py --tries 1  # Fast 18-run Try-1 smoke check
 ```
 
 ### 5. Run the Factory's Own Unit & Self-Repair Tests

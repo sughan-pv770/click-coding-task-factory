@@ -1,0 +1,177 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..1b48a8f 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1435,3 +1435,172 @@ class OptionHelpExtra(t.TypedDict, total=False):
+     default: str
+     range: str
+     required: str
++from datetime import timedelta
++import re
++
++# --------------------------------------------------------------------------- #
++# Duration type
++# --------------------------------------------------------------------------- #
++
++class Duration(ParamType[timedelta]):
++    """Parse human‑readable durations into :class:`datetime.timedelta`."""
++
++    #: The descriptive name of this type
++    name = "duration"
++
++    _UNIT_MAP: t.Final[dict[str, timedelta]] = {
++        "w": timedelta(weeks=1),
++        "d": timedelta(days=1),
++        "h": timedelta(hours=1),
++        "m": timedelta(minutes=1),
++        "s": timedelta(seconds=1),
++        "ms": timedelta(milliseconds=1),
++    }
++
++    _DURATION_RE: t.Final[re.Pattern] = re.compile(
++        r"""
++        (?P<num>[-+]?\d+(?:\.\d+)?)   # number, optional sign, integer or decimal
++        (?P<unit>[a-zA-Z]+)          # unit string
++        """,
++        re.VERBOSE,
++    )
++
++    def __init__(
++        self,
++        min: timedelta | str | None = None,
++        max: timedelta | str | None = None,
++        clamp: bool = False,
++        allow_negative: bool = False,
++        default_unit: str | None = None,
++    ) -> None:
++        super().__init__()
++        # Validate default_unit
++        if default_unit is not None:
++            unit = default_unit.lower()
++            if unit not in self._UNIT_MAP:
++                raise ValueError(
++                    f"Invalid default_unit '{default_unit}'. "
++                    f"Must be one of {list(self._UNIT_MAP)}"
++                )
++            self.default_unit = unit
++        else:
++            self.default_unit = None
++
++        # Helper to parse bounds
++        def _parse_bound(val: timedelta | str | None) -> timedelta | None:
++            if val is None:
++                return None
++            if isinstance(val, timedelta):
++                return val
++            if isinstance(val, str):
++                return self._parse_duration_str(val, allow_negative=True)
++            raise ValueError(f"Bound must be timedelta or string, got {type(val)!r}")
++
++        self.min = _parse_bound(min)
++        self.max = _parse_bound(max)
++        if self.min is not None and self.max is not None and self.min > self.max:
++            raise ValueError("min must be <= max")
++        self.clamp = clamp
++        self.allow_negative = allow_negative
++
++    # --------------------------------------------------------------------- #
++    # Parsing helpers
++    # --------------------------------------------------------------------- #
++
++    def _parse_duration_str(self, value: str, allow_negative: bool = False) -> timedelta:
++        """Parse a duration string into a timedelta."""
++        value = value.strip()
++        if not value:
++            raise ValueError("empty duration string")
++
++        # Handle bare number with default unit
++        if self.default_unit is not None and re.fullmatch(r"[-+]?\d+(?:\.\d+)?", value):
++            num = float(value)
++            if not allow_negative and num < 0:
++                raise ValueError("negative durations not allowed")
++            return num * self._UNIT_MAP[self.default_unit]
++
++        # Parse components
++        parts = value.split()
++        seen_units: set[str] = set()
++        total = timedelta()
++        for part in parts:
++            match = self._DURATION_RE.fullmatch(part)
++            if not match:
++                raise ValueError(f"invalid duration component '{part}'")
++            num = float(match.group("num"))
++            unit = match.group("unit").lower()
++            if unit not in self._UNIT_MAP:
++                raise ValueError(f"unknown unit '{unit}' in '{part}'")
++            if unit in seen_units:
++                raise ValueError(f"duplicate unit '{unit}' in '{value}'")
++            seen_units.add(unit)
++            if not allow_negative and num < 0:
++                raise ValueError("negative durations not allowed")
++            total += num * self._UNIT_MAP[unit]
++        return total
++
++    # --------------------------------------------------------------------- #
++    # ParamType interface
++    # --------------------------------------------------------------------- #
++
++    def convert(self, value: t.Any, param: t.Any, ctx: t.Any) -> timedelta:
++        if value is None:
++            return None  # type: ignore[return-value]
++
++        # If already a timedelta, use it directly
++        if isinstance(value, timedelta):
++            result = value
++        elif isinstance(value, str):
++            try:
++                result = self._parse_duration_str(value, allow_negative=self.allow_negative)
++            except ValueError as exc:
++                raise self.fail(str(exc), param, ctx) from None
++        else:
++            return self.fail(f"{value!r} is not a valid duration", param, ctx)
++
++        # Negativity check
++        if result < timedelta(0) and not self.allow_negative:
++            return self.fail("negative durations are not allowed", param, ctx)
++
++        # Range checks
++        if self.min is not None and result < self.min:
++            if self.clamp:
++                result = self.min
++            else:
++                return self.fail(
++                    f"duration {result} is less than minimum {self.min}",
++                    param,
++                    ctx,
++                )
++        if self.max is not None and result > self.max:
++            if self.clamp:
++                result = self.max
++            else:
++                return self.fail(
++                    f"duration {result} is greater than maximum {self.max}",
++                    param,
++                    ctx,
++                )
++
++        return result
++
++    def get_metavar(self, param: t.Any, ctx: t.Any) -> str:
++        return "DURATION"
++
++    def to_info_dict(self) -> ParamTypeInfoDict:
++        d = super().to_info_dict()
++        d.update(
++            {
++                "min": self.min.total_seconds() if self.min is not None else None,
++                "max": self.max.total_seconds() if self.max is not None else None,
++                "clamp": self.clamp,
++                "allow_negative": self.allow_negative,
++                "default_unit": self.default_unit,
++            }
++        )
++        return d
++
++
++# Default singleton
++DURATION: t.Final[Duration] = Duration()

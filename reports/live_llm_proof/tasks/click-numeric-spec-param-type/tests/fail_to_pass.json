@@ -1,0 +1,16 @@
+[
+  "test_feature_numeric_spec_param_type.py::test_contains_and_clamp_methods",
+  "test_feature_numeric_spec_param_type.py::test_exact_number_parsing",
+  "test_feature_numeric_spec_param_type.py::test_exported_symbols_are_accessible",
+  "test_feature_numeric_spec_param_type.py::test_ge_parsing",
+  "test_feature_numeric_spec_param_type.py::test_gt_parsing",
+  "test_feature_numeric_spec_param_type.py::test_invalid_spec_raises",
+  "test_feature_numeric_spec_param_type.py::test_le_parsing",
+  "test_feature_numeric_spec_param_type.py::test_lt_parsing",
+  "test_feature_numeric_spec_param_type.py::test_passthrough_of_numeric_spec_instance",
+  "test_feature_numeric_spec_param_type.py::test_range_dash_parsing",
+  "test_feature_numeric_spec_param_type.py::test_range_lower_greater_than_upper_fails",
+  "test_feature_numeric_spec_param_type.py::test_range_tilde_parsing",
+  "test_feature_numeric_spec_param_type.py::test_to_info_dict_reflects_clamp_flag",
+  "test_feature_numeric_spec_param_type.py::test_whitespace_is_ignored"
+]

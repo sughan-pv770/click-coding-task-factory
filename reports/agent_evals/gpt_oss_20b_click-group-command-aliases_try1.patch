@@ -1,0 +1,41 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..bf26392 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -3823,3 +3823,36 @@ def __getattr__(name: str) -> object:
+         return _MultiCommand
+ 
+     raise AttributeError(name)
++    def to_info_dict(self, **kwargs: t.Any) -> dict[str, t.Any]:
++        """
++        Return a dictionary representation of the command suitable for
++        use with :func:`click.utils.to_info_dict`.  This method is used by
++        :class:`Group` when generating help text and by external tools that
++        want a stable representation of a command without invoking it.
++
++        The dictionary contains the following keys:
++
++        - ``name``: the command name.
++        - ``help``: the help string.
++        - ``epilog``: the epilog string.
++        - ``short_help``: the short help string.
++        - ``hidden``: whether the command is hidden.
++        - ``deprecated``: deprecation status or message.
++        - ``params``: a list of parameter info dictionaries.
++
++        Any additional keyword arguments are merged into the dictionary.
++
++        The method is intentionally lightweight and does not perform
++        any formatting; it simply exposes the raw attributes.
++        """
++        info: dict[str, t.Any] = {
++            "name": self.name,
++            "help": self.help,
++            "epilog": self.epilog,
++            "short_help": self.short_help,
++            "hidden": self.hidden,
++            "deprecated": self.deprecated,
++            "params": [p.to_info_dict() for p in self.params],
++        }
++        info.update(kwargs)
++        return info

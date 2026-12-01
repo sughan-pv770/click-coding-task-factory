@@ -1,0 +1,81 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..973a99a 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2891,6 +2891,76 @@ class Parameter(ABC):
+ class Option(Parameter):
+     """Options are usually optional values on the command line and
+     have some extra features that arguments don't have.
++    All other parameters are passed onwards to the parameter constructor.
++    :param show_default: Show the default value for this option in its
++    help text. Values are not shown by default, unless
++    :attr:`Context.show_default` is ``True``. If this value is a
++    string, it shows that string in parentheses instead of the
++    actual value. This is particularly useful for dynamic options.
++    :param show_envvar: Controls if an environment variable should be
++    shown on the help page and error messages.
++    Normally, environment variables are not shown.
++    :param prompt: If set to ``True`` or a non empty string then the
++    user will be prompted for input. If set to ``True`` the prompt
++    will be the option name capitalized. A deprecated option cannot be
++    prompted.
++    :param confirmation_prompt: Prompt a second time to confirm the
++    value if it was prompted for. Can be set to a string instead of
++    ``True`` to customize the message.
++    :param prompt_required: If set to ``False``, the user will be
++    prompted for input only when the option was specified as a flag
++    without a value.
++    :param hide_input: If this is ``True`` then the input on the prompt
++    will be hidden from the user. This is useful for password input.
++    :param is_flag: forces this option to act as a flag.  The default is
++    auto detection.
++    :param exclusive_group: Optional name of a mutually exclusive group
++    that this option belongs to.  If set, the option will be validated
++    against other options in the same group at runtime.  The group
++    name must be a non-empty string and cannot be used together with
++    ``required=True``.
++    """
++    def __init__(
++        self,
++        param_decls: cabc.Sequence[str],
++        required: bool | None = None,
++        help: str | None = None,
++        **attrs: t.Any,
++    ) -> None:
++        # Auto-detect the requirement status of the option if not explicitly set.
++        if required is None:
++            # The option gets automatically required if it has no explicit default
++            # value set and is setup to match at least one value.
++            if attrs.get("default", UNSET) is UNSET:
++                required = attrs.get("nargs", 1) > 0
++            # If the option has a default value, it is not required.
++            else:
++                required = False
++
++        # Extract exclusive_group before passing to super.
++        exclusive_group = attrs.pop("exclusive_group", None)
++        if exclusive_group is not None:
++            if isinstance(exclusive_group, str):
++                if exclusive_group.strip() == "":
++                    raise ValueError("exclusive_group cannot be an empty or whitespace-only string")
++            else:
++                raise TypeError("exclusive_group must be a string or None")
++            if required:
++                raise ValueError("An option in an exclusive group cannot be required individually")
++            self.exclusive_group = exclusive_group
++        else:
++            self.exclusive_group = None
++
++        super().__init__(param_decls, required=required, help=help, **attrs)
++
++    def get_help_extra(self, ctx: Context) -> dict[str, t.Any]:
++        """Return a dictionary of extra help information for this option."""
++        extra: dict[str, t.Any] = {}
++        if self.exclusive_group:
++            extra["exclusive_group"] = self.exclusive_group
++        return extra
++    """Options are usually optional values on the command line and
++    have some extra features that arguments don't have.
+ 
+     All other parameters are passed onwards to the parameter constructor.
+ 

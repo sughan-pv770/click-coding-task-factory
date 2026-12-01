@@ -1,0 +1,74 @@
+{
+  "generated_at": "2026-12-01T04:50:48.818154+00:00",
+  "provider": "litellm",
+  "model": "groq/openai/gpt-oss-120b",
+  "seed": 42,
+  "axis_id": "custom-param-type-grammar",
+  "slug": "click-numeric-spec-param-type",
+  "title": "Composable Numeric Specification ParamType with Grammar Parsing and Bounds Utilities",
+  "task_dir": "reports\\live_llm_proof\\tasks\\click-numeric-spec-param-type",
+  "synthesis_duration_sec": 196.77,
+  "api_calls": 2,
+  "prompt_tokens": 7856,
+  "completion_tokens": 9388,
+  "total_tokens": 17244,
+  "attempts": [
+    {
+      "attempt": 1,
+      "phase": "blueprint-generation",
+      "succeeded": true,
+      "message": "Synthesized blueprint 'click-numeric-spec-param-type' via litellm",
+      "duration_sec": 28.41
+    },
+    {
+      "attempt": 1,
+      "phase": "preflight-nop",
+      "succeeded": true,
+      "message": "All 14 feature tests failed as expected on base_commit.",
+      "duration_sec": 2.34
+    },
+    {
+      "attempt": 1,
+      "phase": "preflight-oracle-regression",
+      "succeeded": false,
+      "message": "Pre-flight regression check failed (rc=1, failed=['tests/test_imports.py::test_light_imports']):\n.................... [ 52%]\n........................................................................ [ 55%]\n........................................................................ [ 58%]\n........................................................................ [ 61%]\n.............................ss..........................ssss........... [ 64%]\n.....................ssssssssssss......................",
+      "duration_sec": 19.08
+    },
+    {
+      "attempt": 2,
+      "phase": "preflight-nop",
+      "succeeded": true,
+      "message": "All 14 feature tests failed as expected on base_commit.",
+      "duration_sec": 2.11
+    },
+    {
+      "attempt": 2,
+      "phase": "preflight-oracle",
+      "succeeded": true,
+      "message": "All 14 feature tests passed + 2350 regression tests passed (0 failures).",
+      "duration_sec": 20.7
+    }
+  ],
+  "novelty_verified": true,
+  "novelty_details": {
+    "NumericSpec": true,
+    "NumericSpecParamType": true,
+    "NUMSPEC": true
+  },
+  "changed_files": [
+    "src/click/__init__.py",
+    "src/click/types.py"
+  ],
+  "patch_lines_added": 150,
+  "patch_lines_removed": 0,
+  "harbor_lint_passed": true,
+  "harbor_lint_findings": 0,
+  "nop_reward": 0.0,
+  "oracle_reward": 1.0,
+  "execution_mode": "local-worktree",
+  "f2p_total": 14,
+  "mutant_kill_rate_pct": 72.7,
+  "mutants_killed": 8,
+  "mutants_total": 11,
+  "overall_passed": false
+}

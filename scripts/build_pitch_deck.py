@@ -307,6 +307,10 @@ def build_official_deck(
     summary = json.loads(summary_json.read_text(encoding="utf-8"))
     mutation_data = json.loads(mutation_json.read_text(encoding="utf-8"))
     blind_eval = json.loads(blind_eval_json.read_text(encoding="utf-8"))
+    ng_path = blind_eval_json.parent / "non_gemini_blind_eval.json"
+    non_gemini = json.loads(ng_path.read_text(encoding="utf-8")) if ng_path.is_file() else None
+    lp_path = blind_eval_json.parent / "live_llm_proof" / "live_generation_summary.json"
+    live_proof = json.loads(lp_path.read_text(encoding="utf-8")) if lp_path.is_file() else None
 
     tasks = summary["tasks"]
     n_tasks = len(tasks)
@@ -331,6 +335,8 @@ def build_official_deck(
     pr_p1 = pr_sum.get("pass_at_1_pct", 100.0)
     pr_p3 = pr_sum.get("pass_at_3_pct", 100.0)
     n_blind = int(blind_eval.get("total_blind_trajectories", 36))
+    ng_total = int((non_gemini or {}).get("total_tasks", 0))
+    total_blind_all = n_blind + ng_total
     per_task_pk = blind_eval.get("per_task_pass_at_k", [])
 
     prs = Presentation(str(template_pptx))
@@ -413,8 +419,8 @@ def build_official_deck(
 
     cover_kpis = [
         ("12 / 12 PASS" if docker_verified else "0 / 17", "Docker Harbor nop=0 / ora=1 (0/17 Lint)" if docker_verified else f"Harbor Lint Findings ({lint_ok}/{n_tasks} Tasks)", EMERALD, EMERALD_BG),
-        ("18/18 vs 7/9", "Blind Eval (Frontier vs Lite Non-Empty)", INNO_ORANGE, ORANGE_TINT),
-        (f"{killed_mutants}/{total_mutants} ({kill_pct}%)", "6-Op AST Mutants Killed", INNO_BLUE, BLUE_TINT),
+        ("0/6 → 7/9 → 18/18" if non_gemini else "18/18 vs 7/9", "Non-Empty Blind Eval (3 Models, 2 Families)" if non_gemini else "Blind Eval (Frontier vs Lite Non-Empty)", INNO_ORANGE, ORANGE_TINT),
+        (f"{killed_mutants}/{total_mutants} ({kill_pct}%)", "6-Op AST Mutants Killed (0 Test Gaps)", INNO_BLUE, BLUE_TINT),
     ]
     for ki, (kval, klbl, kcol, kbg) in enumerate(cover_kpis):
         ky = 3.08 + ki * 0.76
@@ -516,7 +522,7 @@ def build_official_deck(
         ("2. SYNTHESIZE", "Live LLM / Replay\nCore AST novelty\nIsolated worktree", INNO_BLUE),
         ("3. SELF-REPAIR", "Pre-flight nop=0\nPre-flight ora=1\nTraceback repair", INNO_ORANGE),
         ("4. PACKAGE", "Harbor v1.4 toml\nSeparate verifier\nLF + SHA-256", INNO_BLUE),
-        ("5. AUDIT", "harbor lint ALL\n6-op AST mutator\n36 blind runs", EMERALD),
+        ("5. AUDIT", f"harbor lint ALL\n6-op AST mutator\n{total_blind_all} blind runs", EMERALD),
     ]
     sw, gap = 1.66, 0.23
     for i, (st_title, st_body, st_col) in enumerate(stages):
@@ -663,60 +669,69 @@ def build_official_deck(
 
     att_non_empty = fb.get("attempted_non_empty_runs", 9)
     passed_lite = fb.get("passed_runs", 7)
+    ng_by_slug = {r["slug"]: r for r in (non_gemini or {}).get("runs", [])}
+    ng_solved = int((non_gemini or {}).get("solved_tasks", 0))
+    ng_non_empty = int((non_gemini or {}).get("non_empty_attempts", 0))
+
     _add_slide_header(
         s5,
-        f"Blind 2-Model pass@k Eval ({n_blind} Runs, k=3)",
-        "Separate pass@1 & pass@3 columns with transparent empty-patch vs. code-failure split.",
-        kpi_value=f"{passed_lite}/{att_non_empty} vs 18/18",
-        kpi_label=f"Solved on Non-Empty ({att_pct:.1f}% vs 100%)",
+        f"Blind 3-Model Eval ({total_blind_all} Runs, 2 Families)",
+        "Cross-vendor OpenAI GPT-OSS-20B (standalone harness) + Gemini Lite/Pro pass@k with failure split.",
+        kpi_value=f"{ng_solved}/{ng_non_empty} → {passed_lite}/{att_non_empty} → 18/18" if non_gemini else f"{passed_lite}/{att_non_empty} vs 18/18",
+        kpi_label="Non-Empty Solved (2 Families)" if non_gemini else f"Solved on Non-Empty ({att_pct:.1f}% vs 100%)",
         kpi_color=INNO_ORANGE,
         kpi_bg=ORANGE_TINT,
     )
 
-    bt_shape = s5.shapes.add_table(len(per_task_pk) + 2, 6, Inches(0.38), Inches(1.48), Inches(9.24), Inches(2.90))
+    bt_shape = s5.shapes.add_table(len(per_task_pk) + 2, 7, Inches(0.38), Inches(1.48), Inches(9.24), Inches(2.90))
     bt = bt_shape.table
-    for ci, cw in enumerate([2.58, 0.56, 1.10, 1.10, 1.06, 2.84]):
+    for ci, cw in enumerate([2.36, 0.48, 1.00, 0.92, 0.86, 0.92, 2.70]):
         bt.columns[ci].width = Inches(cw)
 
-    for ci, bh in enumerate(["Task Package", "Diff", "Lite pass@1", "Lite pass@3", "Pro pass@1", "Failure Breakdown (Lite)"]):
-        _style_cell(bt.cell(0, ci), bh, size=8.7, bold=True, color=WHITE, bg=INNO_DARK_BLUE, align=PP_ALIGN.CENTER if 1 <= ci <= 4 else PP_ALIGN.LEFT)
+    for ci, bh in enumerate(["Task Package", "Diff", "GPT-OSS-20B", "Lite pass@1", "Lite pass@3", "Pro pass@1", "Failure Modes (Non-Gemini & Lite)"]):
+        _style_cell(bt.cell(0, ci), bh, size=8.3, bold=True, color=WHITE, bg=INNO_DARK_BLUE, align=PP_ALIGN.CENTER if 1 <= ci <= 5 else PP_ALIGN.LEFT)
 
     pk_notes = {
-        "click-option-mutually-exclusive-groups": "2 empty 0B patches; 1/1 non-empty solved",
-        "click-duration-param-type": "1 empty 0B patch; 2/2 non-empty solved",
-        "click-group-command-aliases": "2 real code fails (test_chained + AttrErr) + 1 empty",
-        "click-grouped-help-sections": "2 empty 0B patches; 1/1 non-empty solved",
-        "click-prompt-retry-and-validator": "3/3 solved (0 failures)",
-        "click-context-middleware-and-completion": "3 empty 0B patches (0 non-empty attempts)",
+        "click-option-mutually-exclusive-groups": "20B: shadowed __init__ (3.9KB); Lite: 2 empty, 1/1 OK",
+        "click-duration-param-type": "20B: no __init__ export (6.4KB); Lite: 1 empty, 2/2 OK",
+        "click-group-command-aliases": "20B: partial (1.6KB); Lite: 2 code fails + 1 empty",
+        "click-grouped-help-sections": "20B: SyntaxError (2.1KB); Lite: 2 empty, 1/1 OK",
+        "click-prompt-retry-and-validator": "20B: partial (0.4KB); Lite: 3/3 solved",
+        "click-context-middleware-and-completion": "20B: SyntaxError (5.3KB); Lite: 3 empty 0B patches",
     }
 
     for ri, pt in enumerate(per_task_pk, 1):
         slug = pt["slug"]
         fl = pt["lightweight_flash_lite"]
         pr = pt["frontier_pro"]
+        ngr = ng_by_slug.get(slug, {})
         is_hard = pt["difficulty"] == "hard"
         bg_r = ORANGE_TINT if is_hard else (WHITE if ri % 2 == 1 else CARD_ALT)
         fl_bad = fl["c"] == 0
+        ng_passed = bool(ngr.get("passed"))
+        ng_lbl = "PASS" if ng_passed else f"0/{ngr.get('f2p_total', 0)} ({round(ngr.get('patch_bytes', 0)/1024, 1)}KB)"
 
-        _style_cell(bt.cell(ri, 0), slug, size=8.2, bold=is_hard, bg=bg_r, mono=True)
-        _style_cell(bt.cell(ri, 1), "HARD" if is_hard else "Med", size=8.4, bold=is_hard, color=INNO_ORANGE if is_hard else INNO_MUTED, bg=bg_r, align=PP_ALIGN.CENTER)
-        _style_cell(bt.cell(ri, 2), f"{fl['pass_at_1']:.0f}% ({fl['c']}/3)", size=8.6, bold=True, color=RED_INK if fl_bad else (INNO_ORANGE if fl["c"] < 3 else EMERALD), bg=RED_BG if fl_bad else bg_r, align=PP_ALIGN.CENTER)
-        _style_cell(bt.cell(ri, 3), f"{fl['pass_at_3']:.0f}%", size=8.6, bold=True, color=RED_INK if fl_bad else EMERALD, bg=RED_BG if fl_bad else bg_r, align=PP_ALIGN.CENTER)
-        _style_cell(bt.cell(ri, 4), f"{pr['pass_at_1']:.0f}% ({pr['c']}/3)", size=8.6, bold=True, color=EMERALD, bg=bg_r, align=PP_ALIGN.CENTER)
-        _style_cell(bt.cell(ri, 5), pk_notes.get(slug, ""), size=8.4, color=INNO_TEXT, bg=bg_r)
+        _style_cell(bt.cell(ri, 0), slug, size=7.8, bold=is_hard, bg=bg_r, mono=True)
+        _style_cell(bt.cell(ri, 1), "HARD" if is_hard else "Med", size=8.0, bold=is_hard, color=INNO_ORANGE if is_hard else INNO_MUTED, bg=bg_r, align=PP_ALIGN.CENTER)
+        _style_cell(bt.cell(ri, 2), ng_lbl, size=7.8, bold=True, color=EMERALD if ng_passed else RED_INK, bg=bg_r if ng_passed else RED_BG, align=PP_ALIGN.CENTER)
+        _style_cell(bt.cell(ri, 3), f"{fl['pass_at_1']:.0f}% ({fl['c']}/3)", size=8.1, bold=True, color=RED_INK if fl_bad else (INNO_ORANGE if fl["c"] < 3 else EMERALD), bg=RED_BG if fl_bad else bg_r, align=PP_ALIGN.CENTER)
+        _style_cell(bt.cell(ri, 4), f"{fl['pass_at_3']:.0f}%", size=8.1, bold=True, color=RED_INK if fl_bad else EMERALD, bg=RED_BG if fl_bad else bg_r, align=PP_ALIGN.CENTER)
+        _style_cell(bt.cell(ri, 5), f"{pr['pass_at_1']:.0f}% ({pr['c']}/3)", size=8.1, bold=True, color=EMERALD, bg=bg_r, align=PP_ALIGN.CENTER)
+        _style_cell(bt.cell(ri, 6), pk_notes.get(slug, ""), size=7.9, color=INNO_TEXT, bg=bg_r)
 
     tr_idx = len(per_task_pk) + 1
-    _style_cell(bt.cell(tr_idx, 0), "Mean Across 6 Tasks (nop = 0%)", size=8.6, bold=True, bg=BLUE_TINT)
-    _style_cell(bt.cell(tr_idx, 1), f"{n_blind} runs", size=8.3, bold=True, color=INNO_DARK_BLUE, bg=BLUE_TINT, align=PP_ALIGN.CENTER)
-    _style_cell(bt.cell(tr_idx, 2), f"{fl_p1:.1f}%", size=8.7, bold=True, color=INNO_ORANGE, bg=BLUE_TINT, align=PP_ALIGN.CENTER)
-    _style_cell(bt.cell(tr_idx, 3), f"{fl_p3:.1f}%", size=8.7, bold=True, color=INNO_ORANGE, bg=BLUE_TINT, align=PP_ALIGN.CENTER)
-    _style_cell(bt.cell(tr_idx, 4), f"{pr_p1:.1f}%", size=8.7, bold=True, color=EMERALD, bg=BLUE_TINT, align=PP_ALIGN.CENTER)
-    _style_cell(bt.cell(tr_idx, 5), f"{emp_cnt}/18 empty (0B); {passed_lite}/{att_non_empty} ({att_pct:.1f}%) non-empty solved", size=8.1, bold=True, color=INNO_DARK_BLUE, bg=BLUE_TINT)
+    _style_cell(bt.cell(tr_idx, 0), "Mean Across 6 Tasks (nop = 0%)", size=8.2, bold=True, bg=BLUE_TINT)
+    _style_cell(bt.cell(tr_idx, 1), f"{total_blind_all}", size=8.1, bold=True, color=INNO_DARK_BLUE, bg=BLUE_TINT, align=PP_ALIGN.CENTER)
+    _style_cell(bt.cell(tr_idx, 2), f"{ng_solved}/{ng_total} (6/6 diff)", size=7.8, bold=True, color=RED_INK, bg=BLUE_TINT, align=PP_ALIGN.CENTER)
+    _style_cell(bt.cell(tr_idx, 3), f"{fl_p1:.1f}%", size=8.2, bold=True, color=INNO_ORANGE, bg=BLUE_TINT, align=PP_ALIGN.CENTER)
+    _style_cell(bt.cell(tr_idx, 4), f"{fl_p3:.1f}%", size=8.2, bold=True, color=INNO_ORANGE, bg=BLUE_TINT, align=PP_ALIGN.CENTER)
+    _style_cell(bt.cell(tr_idx, 5), f"{pr_p1:.1f}%", size=8.2, bold=True, color=EMERALD, bg=BLUE_TINT, align=PP_ALIGN.CENTER)
+    _style_cell(bt.cell(tr_idx, 6), f"20B: 0/6 non-empty; Lite: 9/18 0B, {passed_lite}/{att_non_empty} ({att_pct:.1f}%) non-empty", size=7.8, bold=True, color=INNO_DARK_BLUE, bg=BLUE_TINT)
 
     _add_banner(
         s5, 0.38, 4.48, 9.24, 0.78,
-        "Honest Caveats: Frontier hits 100% ceiling (6/6, incl. Task 6 — upper-end hardness unverified); 9/18 Lite runs were 0B empty harness failures; both tiers are Gemini-family (cross-vendor eval pending). All 36 patches reproduce via `python scripts/reproduce_blind_agent_eval.py`.",
-        bg=EMERALD_BG, text_color=INNO_DARK, border=EMERALD, size=8.9,
+        "Honest Caveats: Frontier Gemini hits 100% ceiling (6/6, incl. Task 6 — upper-end hardness unverified); non-Gemini `groq/openai/gpt-oss-20b` (standalone LiteLLM harness, 78.9k tok) emitted 6/6 non-empty patches scoring 0/6. Reproduce all 42 patches via `python scripts/reproduce_blind_agent_eval.py`.",
+        bg=EMERALD_BG, text_color=INNO_DARK, border=EMERALD, size=8.7,
     )
 
     # =========================================================================
@@ -818,54 +833,65 @@ def build_official_deck(
     _clear_text_shapes(s7)
     _add_slide_header(
         s7,
-        "Verbatim Disclosures, Est. Costs & Deliverables",
-        "All package versions verified in committed reports/pip_freeze.txt; costs labeled as estimates.",
-        kpi_value="Est. $0.90–$2.70",
-        kpi_label="6-Task Live API (Est.)",
+        "Live LLM Proof, Disclosures & Deliverables",
+        "Executed live --seed 42 synthesis + verbatim pip_freeze.txt stack + all 5 repo deliverables.",
+        kpi_value="17,244 tok ($0)" if live_proof else "Est. $0.90–$2.70",
+        kpi_label="Live --seed 42 Run (Groq)" if live_proof else "6-Task Live API (Est.)",
         kpi_color=INNO_BLUE,
         kpi_bg=BLUE_TINT,
     )
 
     _add_card(
         s7, 0.38, 1.54, 4.54, 3.70,
-        "Exact Stack & Models (see reports/pip_freeze.txt)",
+        "Exact Stack & Executed Models (pip_freeze.txt)",
         [
             "Harbor & Repo: `harbor==0.25.0`, `pallets/click==8.5.1` (`cf19179e`).",
             "Runtime: Host `Python 3.14.2`, Container `python:3.12-slim` (SHA-256), `pytest==8.4.1`, `pytest-json-ctrf==0.3.5`.",
             "Core Libs: `litellm==1.111.1`, `pydantic==2.14.4`, `typer==0.29.3`, `rich==15.0.0`, `python-pptx==1.0.2`.",
-            "Blind Eval Models (Executed): `gemini-3.5-flash-lite` vs `gemini-4-hydrogen-tiered-xhigh` (Gemini-only).",
-            "Synthesis: 6 tasks via offline `blueprint`; live `litellm`/`claude-cli` self-repair unit-tested (live API run pending).",
+            "Blind Eval (Executed, 2 Families): `gemini-3.5-flash-lite`, `gemini-4-hydrogen-tiered-xhigh`, & non-Gemini `groq/openai/gpt-oss-20b`.",
+            "Live Synthesis (Executed): `groq/openai/gpt-oss-120b` (`--seed 42`, `reports/live_llm_proof/`); 6 core tasks via offline `blueprint`.",
         ],
-        accent=INNO_DARK_BLUE, bg=CARD_BG, title_size=11.0, body_size=9.5, top_bar=True,
+        accent=INNO_DARK_BLUE, bg=CARD_BG, title_size=10.8, body_size=9.2, top_bar=True,
     )
 
-    _add_card(
-        s7, 5.10, 1.54, 4.52, 1.58,
-        "Estimated Cost Model (Zero Assumed Credits)",
-        [
+    if live_proof:
+        lp_title = f"Live LLM Proof (--seed {live_proof.get('seed')}, Executed)"
+        lp_bullets = [
+            f"`{live_proof.get('model')}` invented `{live_proof.get('slug')}` (+{live_proof.get('patch_lines_added')} LOC, {live_proof.get('f2p_total')} F2P, {live_proof.get('total_tokens'):,} tok, `$0` Groq).",
+            f"Live self-repair fixed `test_light_imports` on Try 2 → `0/17` lint, `nop=0.0`, `ora=1.0`; mutator caught `{live_proof.get('mutants_killed')}/{live_proof.get('mutants_total')}` (`{live_proof.get('mutant_kill_rate_pct')}% < 80%`).",
+            "Est. Commercial API Cost: `~$0.15–$0.45`/task; Docker `< $0.05`/batch.",
+        ]
+    else:
+        lp_title = "Estimated Cost Model (Zero Assumed Credits)"
+        lp_bullets = [
             "OSS Stack & Offline Replay: `$0` (verified locally & in Codespace).",
             "Live LLM (Est. public API): `~$0.15–$0.45/task` (`~$0.90–$2.70` / 6 tasks).",
             "Docker Compute (Est.): `< $0.05` / 6-task run (~40s/trial, 6.2s pytest).",
-        ],
-        accent=INNO_ORANGE, bg=ORANGE_TINT, title_size=11.0, body_size=9.5, top_bar=True,
+        ]
+
+    _add_card(
+        s7, 5.10, 1.54, 4.52, 1.68,
+        lp_title,
+        lp_bullets,
+        accent=INNO_ORANGE, bg=ORANGE_TINT, title_size=10.6, body_size=8.8, top_bar=True,
     )
 
     s7_item5 = (
-        "5. Docker Proof Archived: `reports/harbor_docker_logs/` (12/12 `harbor run` PASS)."
-        if docker_verified
-        else "5. Pre-Upload Action: Run Codespace Docker logs + record video & paste URLs."
+        "5. Live & Docker Proof: `reports/live_llm_proof/` + `harbor_docker_logs/` (12/12)."
+        if (docker_verified and live_proof)
+        else "5. Docker Proof Archived: `reports/harbor_docker_logs/` (12/12 `harbor run` PASS)."
     )
     _add_card(
-        s7, 5.10, 3.26, 4.52, 1.98,
+        s7, 5.10, 3.34, 4.52, 1.90,
         "5 Verified Deliverables in GitHub Repo",
         [
             "1. Source & Tests: `src/click_task_factory/` (15/15 tests PASS).",
             f"2. {n_tasks} Harbor Tasks: `tasks/click-*` (0/17 lint findings each).",
-            f"3. Evidence: `reports/VALIDATION_EVIDENCE.md` + {n_blind}-run `pass@k`.",
+            f"3. Evidence: `reports/VALIDATION_EVIDENCE.md` + {total_blind_all}-run blind eval.",
             "4. Technical Report: `docs/TECHNICAL_REPORT.md` + `pip_freeze.txt`.",
             s7_item5,
         ],
-        accent=EMERALD, bg=EMERALD_BG, title_size=11.0, body_size=9.3, top_bar=True,
+        accent=EMERALD, bg=EMERALD_BG, title_size=10.8, body_size=9.1, top_bar=True,
     )
 
     # =========================================================================
