@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Reproduce the 36-run blind 2-model pass@1 / pass@3 benchmark from archived patches.
+"""Reproduce the 42-run cross-vendor blind benchmark (36 Gemini + 6 GPT-OSS-20B) from archived patches.
 
 Usage:
-    python scripts/reproduce_blind_agent_eval.py            # Full 36-run reproduction
-    python scripts/reproduce_blind_agent_eval.py --tries 1  # Fast 12-run smoke check (Try 1 only)
+    python scripts/reproduce_blind_agent_eval.py                                          # Full 42-run reproduction
+    python scripts/reproduce_blind_agent_eval.py --tries 1                                # Fast 18-run Try-1 check
+    python scripts/reproduce_blind_agent_eval.py --tries 1 --task click-group-command-aliases  # 3-model single-task live demo
 """
 
 from __future__ import annotations
@@ -26,7 +27,13 @@ def main() -> int:
         type=int,
         default=3,
         choices=(1, 2, 3),
-        help="Max attempt number to re-grade (default: 3 = all 36 runs).",
+        help="Max attempt number to re-grade (default: 3 = all 42 runs).",
+    )
+    parser.add_argument(
+        "--task",
+        type=str,
+        default=None,
+        help="Optional task slug filter (e.g. click-group-command-aliases) for fast single-task demo.",
     )
     args = parser.parse_args()
 
@@ -42,6 +49,11 @@ def main() -> int:
     if non_gem_path.is_file():
         ng_data = json.loads(non_gem_path.read_text(encoding="utf-8"))
         runs.extend(r for r in ng_data.get("runs", []) if int(r.get("attempt", 1)) <= args.tries)
+    if args.task:
+        runs = [r for r in runs if r["slug"] == args.task]
+        if not runs:
+            print(f"ERROR: No archived runs matched --task {args.task!r}")
+            return 2
     mismatches = 0
     print(f"{'Model ID':32s} | {'Task Slug':40s} | {'Try':3s} | {'Rew':4s} | {'F2P':5s} | {'Reg':3s}")
     print("-" * 102)
